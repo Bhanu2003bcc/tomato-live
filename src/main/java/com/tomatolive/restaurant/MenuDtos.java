@@ -1,5 +1,6 @@
 package com.tomatolive.restaurant;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
@@ -15,11 +16,13 @@ final class MenuDtos {
     }
 
     record AddItemRequest(
-            @NotBlank @Size(max = 100) String name,
-            @NotNull @DecimalMin("0.01") @Digits(integer = 6, fraction = 2) BigDecimal price) {
+            @Schema(example = "Masala dosa") @NotBlank @Size(max = 100) String name,
+            @Schema(example = "150.00") @NotNull @DecimalMin("0.01") @Digits(integer = 6, fraction = 2)
+            BigDecimal price) {
     }
 
-    record ItemResponse(UUID id, String name, BigDecimal price) {
+    record ItemResponse(UUID id, @Schema(example = "Masala dosa") String name,
+            @Schema(example = "150.00") BigDecimal price) {
 
         static ItemResponse of(MenuItem item) {
             return new ItemResponse(item.getId(), item.getName(), item.getPrice());

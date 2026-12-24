@@ -2,6 +2,10 @@ package com.tomatolive.tracking;
 
 import com.tomatolive.common.security.CurrentUser;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.Clock;
 import java.time.Duration;
@@ -41,6 +45,22 @@ class TrackingController {
 
             The stream ends when the order is delivered or cancelled, or the token expires. After any other
             disconnection, connect again: a new snapshot makes up for whatever was missed.""")
+    @ApiResponse(responseCode = "200", description = "An event stream", content = @Content(
+            mediaType = MediaType.TEXT_EVENT_STREAM_VALUE, schema = @Schema(type = "string"),
+            examples = @ExampleObject("""
+                    event:snapshot
+                    data:{"order_id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","status":"READY","location":null,\
+                    "eta":{"eta_seconds":null,"unavailable_reason":"NO_RIDER_ASSIGNED"}}
+
+                    event:location
+                    data:{"lat":28.6139,"lng":77.209,"recorded_at":"2026-12-24T12:00:00Z","stale":false}
+
+                    event:eta
+                    data:{"eta_seconds":420,"unavailable_reason":null}
+
+                    event:status
+                    data:{"status":"PICKED_UP","changed_at":"2026-12-24T12:03:00Z"}
+                    """)))
     ResponseEntity<SseEmitter> track(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
         tracking.requireAccess(CurrentUser.from(jwt), id);
         return ResponseEntity.ok()

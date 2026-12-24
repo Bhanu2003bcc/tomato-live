@@ -20,14 +20,18 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.test.web.servlet.ResultActions;
 
+@ExtendWith(OutputCaptureExtension.class)
 class AuthTest extends IntegrationTest {
 
     @Autowired
@@ -101,7 +105,7 @@ class AuthTest extends IntegrationTest {
     }
 
     @Test
-    void parallelRegistrationsOfOneEmailCreateOneAccount() throws Exception {
+    void parallelRegistrationsOfOneEmailCreateOneAccount(CapturedOutput output) throws Exception {
         String email = email();
         int threads = 8;
         CountDownLatch start = new CountDownLatch(1);
@@ -117,6 +121,8 @@ class AuthTest extends IntegrationTest {
             }
             assertThat(Collections.frequency(statuses, 201)).isEqualTo(1);
             assertThat(Collections.frequency(statuses, 409)).isEqualTo(threads - 1);
+            // The driver would otherwise put every value of the refused row into its error message.
+            assertThat(output).contains("users_email_unique").doesNotContain(email, "$2a$");
         }
     }
 

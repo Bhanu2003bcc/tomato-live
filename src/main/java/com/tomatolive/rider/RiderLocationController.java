@@ -4,6 +4,7 @@ import com.tomatolive.common.geo.GeoPoint;
 import com.tomatolive.common.security.CurrentUser;
 import com.tomatolive.user.Role;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.time.Instant;
@@ -26,7 +27,8 @@ class RiderLocationController {
         this.locations = locations;
     }
 
-    record LocationResponse(double lat, double lng, Instant recordedAt) {
+    record LocationResponse(@Schema(example = "28.6139") double lat, @Schema(example = "77.2090") double lng,
+            Instant recordedAt) {
     }
 
     @PostMapping("/api/riders/{id}/location")

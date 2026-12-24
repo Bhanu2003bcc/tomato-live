@@ -53,9 +53,18 @@ class OrderController {
     }
 
     @PostMapping("/{id}/status")
-    @Operation(summary = "Change an order's status",
-            description = "PLACED, ACCEPTED, READY, PICKED_UP, DELIVERED in that order, or CANCELLED. "
-                    + "An illegal change returns 409.")
+    @Operation(summary = "Change an order's status (depends on the step)", description = """
+            | From | To | Who |
+            |---|---|---|
+            | PLACED | ACCEPTED | Its restaurant, once the order is paid |
+            | ACCEPTED | READY | Its restaurant |
+            | READY | PICKED_UP | The assigned rider |
+            | PICKED_UP | DELIVERED | The assigned rider |
+            | PLACED | CANCELLED | Its customer or restaurant, or an admin |
+            | ACCEPTED | CANCELLED | Its restaurant, or an admin |
+            | READY | CANCELLED | An admin |
+
+            Any other step returns 409, as does accepting an unpaid order. The wrong role gets 403.""")
     OrderResponse changeStatus(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
             @Valid @RequestBody StatusRequest request) {
         return orders.changeStatus(CurrentUser.from(jwt), id, request.status());

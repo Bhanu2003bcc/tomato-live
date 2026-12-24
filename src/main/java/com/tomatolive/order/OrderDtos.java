@@ -1,6 +1,7 @@
 package com.tomatolive.order;
 
 import com.tomatolive.common.geo.GeoPoint;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -29,7 +30,9 @@ final class OrderDtos {
             @NotEmpty @Size(max = 50) List<@NotNull @Valid Line> items,
             @NotNull @Valid GeoPoint deliveryLocation) {
 
-        record Line(@NotNull UUID menuItemId, @NotNull @Min(1) @Max(100) Integer quantity) {
+        record Line(
+                @Schema(description = "From GET /api/restaurants/{id}/menu") @NotNull UUID menuItemId,
+                @Schema(example = "2") @NotNull @Min(1) @Max(100) Integer quantity) {
         }
 
         /** Quantity per menu item, with repeated lines added together. */
@@ -52,13 +55,16 @@ final class OrderDtos {
         }
     }
 
-    record StatusRequest(@NotNull OrderStatus status) {
+    record StatusRequest(@Schema(example = "ACCEPTED") @NotNull OrderStatus status) {
     }
 
-    record OrderResponse(UUID id, OrderStatus status, BigDecimal total, UUID customerId, UUID restaurantId,
-            List<Item> items, GeoPoint deliveryLocation, Instant createdAt, Instant updatedAt) {
+    record OrderResponse(UUID id, @Schema(example = "PLACED") OrderStatus status,
+            @Schema(example = "300.00", description = "Calculated from menu prices") BigDecimal total,
+            UUID customerId, UUID restaurantId, List<Item> items, GeoPoint deliveryLocation, Instant createdAt,
+            Instant updatedAt) {
 
-        record Item(UUID menuItemId, String name, BigDecimal unitPrice, int quantity) {
+        record Item(UUID menuItemId, @Schema(example = "Masala dosa") String name,
+                @Schema(example = "150.00") BigDecimal unitPrice, @Schema(example = "2") int quantity) {
         }
 
         static OrderResponse of(Order order, List<OrderItem> items) {

@@ -16,9 +16,9 @@ final class AuthDtos {
     }
 
     record RegisterRequest(
-            @NotBlank @Email @Size(max = 254) String email,
-            @NotNull @Size(min = 8, max = 72) String password,
-            @NotBlank @Size(max = 100) String name,
+            @Schema(example = "asha@example.com") @NotBlank @Email @Size(max = 254) String email,
+            @Schema(example = "a-long-password") @NotNull @Size(min = 8, max = 72) String password,
+            @Schema(example = "Asha") @NotBlank @Size(max = 100) String name,
             @Schema(description = "CUSTOMER, RESTAURANT or RIDER. ADMIN is refused.") @NotNull Role role,
             @Schema(description = "Required for RESTAURANT, ignored otherwise") @Valid GeoPoint location) {
 
@@ -28,7 +28,9 @@ final class AuthDtos {
         }
     }
 
-    record LoginRequest(@NotBlank @Size(max = 254) String email, @NotNull @Size(max = 72) String password) {
+    record LoginRequest(
+            @Schema(example = "asha@example.com") @NotBlank @Size(max = 254) String email,
+            @Schema(example = "a-long-password") @NotNull @Size(max = 72) String password) {
 
         @Override
         public String toString() {
@@ -36,6 +38,6 @@ final class AuthDtos {
         }
     }
 
-    record TokenResponse(UUID id, Role role, String token) {
+    record TokenResponse(UUID id, Role role, @Schema(example = "eyJhbGciOiJIUzI1NiJ9...") String token) {
     }
 }

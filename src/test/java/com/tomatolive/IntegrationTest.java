@@ -24,20 +24,23 @@ import org.testcontainers.lifecycle.Startables;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.rabbitmq.RabbitMQContainer;
 
-/** Base for tests that run the whole application against a real PostgreSQL, Redis and RabbitMQ shared by the test run. */
+/**
+ * Base for tests that run the whole application against a real PostgreSQL, Redis and RabbitMQ shared by the
+ * test run. The versions are those of the deployment; Render's Redis is Valkey 8.
+ */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 public abstract class IntegrationTest {
 
     @ServiceConnection
-    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:16-alpine");
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17-alpine");
 
     @ServiceConnection(name = "redis")
-    static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7-alpine").withExposedPorts(6379);
+    static final GenericContainer<?> REDIS = new GenericContainer<>("valkey/valkey:8-alpine").withExposedPorts(6379);
 
     @ServiceConnection
-    static final RabbitMQContainer RABBIT = new RabbitMQContainer("rabbitmq:3-management");
+    static final RabbitMQContainer RABBIT = new RabbitMQContainer("rabbitmq:4.4-management");
 
     static {
         Startables.deepStart(POSTGRES, REDIS, RABBIT).join();

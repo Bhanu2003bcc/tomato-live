@@ -1,15 +1,40 @@
-# Local infrastructure. Ports are bound to localhost and shifted to avoid clashes
-# with services already running on the developer's machine.
+# Local development only; production is described in render.yaml.
+#   docker compose up -d --wait                          what the application needs
+#   docker compose --profile app up -d --build --wait    the application too
+# Ports are bound to localhost and shifted to avoid clashes with services already running on the developer's machine.
 name: tomato-live
 services:
+  app:
+    build: .
+    profiles: [app]
+    env_file: .env
+    environment:
+      # Inside Docker, services are reached by name and on their usual ports.
+      DATABASE_URL: jdbc:postgresql://postgres:5432/tomato
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
   postgres:
-    image: postgres:16-alpine
+    # The same major versions as production. Data of older versions stays in the volumes postgres-data and rabbitmq-data.
+    image: postgres:17-alpine
     environment:
       POSTGRES_DB: tomato
       POSTGRES_USER: ${DATABASE_USERNAME:?copy .env.example to .env}
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?copy .env.example to .env}
     ports: ["127.0.0.1:5433:5432"]
-    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    volumes: ["postgres-17-data:/var/lib/postgresql/data"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
@@ -24,17 +49,17 @@ services:
       timeout: 3s
       retries: 10
   rabbitmq:
-    image: rabbitmq:3-management
+    image: rabbitmq:4.4-management
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:?copy .env.example to .env}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?copy .env.example to .env}
     ports: ["127.0.0.1:5673:5672", "127.0.0.1:15673:15672"]
-    volumes: ["rabbitmq-data:/var/lib/rabbitmq"]
+    volumes: ["rabbitmq-4-data:/var/lib/rabbitmq"]
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
       timeout: 10s
       retries: 10
 volumes:
-  postgres-data:
-  rabbitmq-data:
+  postgres-17-data:
+  rabbitmq-4-data:

@@ -1,6 +1,6 @@
 # Tomato Live: Implementation Roadmap
 
-**Status:** Phases 0 to 7 complete. Next: Phase 8. Phase 7 has not been tried with a real Gemini key. The independent dispatch review (Prompt 10) has not been done; only the author has reviewed the code. The separate design documents (Prompts 03 to 06) were skipped when the owner asked to start building; design choices are recorded in the technical decisions instead.
+**Status:** Phases 0 to 7 complete. Phase 8 is built and tested except for 8.3: the owner has to create the servers with the [deployment guide](deployment/DEPLOYMENT.md), and the contract check must then pass against them. Phase 7 has not been tried with a real Gemini key. The independent dispatch review (Prompt 10) has not been done; only the author has reviewed the code. The separate design documents (Prompts 03 to 06) were skipped when the owner asked to start building; design choices are recorded in the technical decisions instead.
 
 Each numbered task is meant to be built, tested and reviewed alone. A phase is complete only when its exit check passes in an automated test.
 
@@ -142,9 +142,9 @@ Depends on: 7, and D-05.
 
 | Task | Result |
 |---|---|
-| 8.1 | Contract tests for every row of the API checklist |
-| 8.2 | One full flow using only public endpoints and hook tokens |
-| 8.3 | First evaluation deployment; repeat 8.2 against it, including SSE |
+| 8.1 ☑ | Contract tests for every row of the API checklist |
+| 8.2 ☑ | One full flow using only public endpoints and hook tokens |
+| 8.3 ☐ | First evaluation deployment; repeat 8.2 against it, including SSE |
 
 **Exit check:** every checklist box is ticked from a passing test.
 

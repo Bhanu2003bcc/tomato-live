@@ -94,7 +94,7 @@ class DispatchService implements OrderDispatch {
         store.scheduleRetry(orderId, properties.retryMax());
     }
 
-    @Transactional(readOnly = true)
+    /** One query without a transaction: riders ask every few seconds, and a commit would double the trips. */
     public List<Offer> openOffers(CurrentUser caller, UUID riderId) {
         caller.requireSelf(Role.RIDER, riderId);
         return store.openOffers(riderId);

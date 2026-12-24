@@ -9,9 +9,15 @@ Backend for food ordering, asynchronous rider dispatch and live tracking. Java 2
 Needs Java 21 and Docker.
 
 ```bash
-cp .env.example .env        # then fill in the passwords and JWT_SECRET
+cp .env.example .env        # then fill in the passwords, JWT_SECRET and WEBHOOK_SECRET
 docker compose up -d --wait
 ./mvnw spring-boot:run
+```
+
+Or run everything in Docker, without Java, instead of the last two commands:
+
+```bash
+docker compose --profile app up -d --build --wait
 ```
 
 - API documentation: http://localhost:8080/docs
@@ -32,3 +38,13 @@ To pay for an order locally, call `POST /api/payments/mock/{orderId}` with `{"su
 ```
 
 Tests start their own PostgreSQL, Redis and RabbitMQ in Docker; Compose does not need to be running.
+
+To check a running server from the outside, the way an evaluator would (it needs `EVAL_ENABLED=true`):
+
+```bash
+WEBHOOK_SECRET=... python3 scripts/contract_check.py http://localhost:8080
+```
+
+## Deploy
+
+[render.yaml](render.yaml) describes the servers on Render, with the database on Supabase. Follow the [deployment guide](docs/deployment/DEPLOYMENT.md).

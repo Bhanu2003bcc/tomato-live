@@ -1,5 +1,6 @@
 package com.tomatolive.payment;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
@@ -12,9 +13,11 @@ final class PaymentDtos {
     }
 
     /** Fields are strings where a wrong value needs its own answer rather than a parsing error. */
-    record WebhookEvent(String id, String type, Data data) {
+    record WebhookEvent(@Schema(example = "evt_123") String id,
+            @Schema(example = SUCCEEDED, description = SUCCEEDED + " or " + FAILED) String type, Data data) {
 
-        record Data(String orderId, BigDecimal amount) {
+        record Data(@Schema(format = "uuid") String orderId,
+                @Schema(example = "300.00", description = "Must equal the order's total") BigDecimal amount) {
         }
     }
 
@@ -30,6 +33,6 @@ final class PaymentDtos {
         IGNORED
     }
 
-    record MockPaymentRequest(@NotNull Boolean succeed) {
+    record MockPaymentRequest(@Schema(example = "true") @NotNull Boolean succeed) {
     }
 }

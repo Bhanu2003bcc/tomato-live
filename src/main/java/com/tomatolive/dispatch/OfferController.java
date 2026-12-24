@@ -3,6 +3,7 @@ package com.tomatolive.dispatch;
 import com.tomatolive.common.security.CurrentUser;
 import com.tomatolive.dispatch.DispatchStore.Offer;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.UUID;
@@ -31,7 +32,7 @@ class OfferController {
     record OpenOffer(UUID offerId, UUID orderId) {
     }
 
-    record AnswerResponse(UUID offerId, UUID orderId, String status) {
+    record AnswerResponse(UUID offerId, UUID orderId, @Schema(example = "ACCEPTED") String status) {
     }
 
     @GetMapping

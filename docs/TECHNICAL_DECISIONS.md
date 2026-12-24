@@ -1,6 +1,6 @@
 # Tomato Live: Technical Decisions
 
-**Status:** The owner asked to start building on 2026-12-24 without objecting to the recommendations, so the recommended defaults are in use. D-01 (own repository), D-02 (Spring Boot 4.1) and D-03 (no PostGIS) are implemented. D-04 is settled: Gemini, chosen by the owner. D-05 (hosting) and confirmation of D-06 (order body) are still open.
+**Status:** The owner asked to start building on 2026-12-24 without objecting to the recommendations, so the recommended defaults are in use. D-01 (own repository), D-02 (Spring Boot 4.1) and D-03 (no PostGIS) are implemented. D-04 (Gemini) and D-05 (Render and Supabase) are settled by the owner. Confirmation of D-06 (order body) is still open.
 
 Decisions marked **Needs you** depend on information or preferences only the project owner has. For the rest, a general approval of the recommendations is enough. Detailed algorithm and schema design still belongs to Prompts 03 to 05.
 
@@ -32,11 +32,12 @@ Decisions marked **Needs you** depend on information or preferences only the pro
 - **Recommended:** Keep it configurable through `AI_PROVIDER_API_KEY` and `AI_MODEL`, and choose the provider before Phase 7.
 - **Outcome:** Gemini, default model `gemini-3.8-flash` (stable, with a free tier and no announced shutdown on 2026-12-24). The owner still has to supply a key; until then answers come from templates.
 
-### D-05 Deployment target (Needs you)
+### D-05 Deployment target (Settled)
 - **Question:** Where will the evaluator reach the application?
 - **Impact:** The application, PostgreSQL, Redis and RabbitMQ must all run, and SSE needs a host that does not buffer or cut long connections. Small free plans may not suffice.
 - **Recommended:** One small virtual machine running Docker Compose behind HTTPS.
 - **Alternative:** A platform host with managed services.
+- **Outcome:** The alternative, chosen by the owner: Render for the application, RabbitMQ and Redis, and Supabase for PostgreSQL. See the [deployment guide](deployment/DEPLOYMENT.md).
 
 ### D-06 Create-order body and prices (Needs you)
 - **Question:** What does the evaluator send to `POST /api/orders`, and where do prices come from?
@@ -140,6 +141,17 @@ The twelve questions Prompt 02 asks to be investigated, plus two found during an
 - What counts as late is an assumption, because the brief gives no promised delivery time.
 - Spring AI 2.0.4 is used as a plain library. Its starter is meant to configure the model at startup, and the application must start without a key.
 - Checked live on 2026-12-24 on the development laptop with 100,000 synthetic orders: the delay report took about 2 s, and 2,000 template answers at 20 at once had p95 53 ms. This is not a production figure. No real Gemini answer has been tested.
+
+### Notes from Phase 8
+
+- The contract check creates its actors at a random place on the map. Otherwise riders still online from another run could be offered its orders.
+- When two registrations with one email raced, the database driver wrote the refused row, including the password hash, to the log. `logServerErrorDetail: false` stops that, and a test guards it.
+- On Supabase the tables are in the schema `tomato`, because Supabase gives its public web API full rights to new tables in `public`. Checked on the real project: the API's roles cannot enter our schema.
+- On half a CPU, Java's optimizing compiler does more harm than good. Leaving it out cut the start from 35 to 17 seconds, peak memory from 487 to 391 MB, and the slowest 5% of orders just after a start from 1.9 to 0.11 seconds.
+- Asking for open offers no longer opens a transaction. It is the most frequent request, and the commit doubled its trips to the database.
+- RabbitMQ has no disk on Render. In a test it was wiped while five orders were waiting; all five were offered to riders one second after it returned.
+- Tests and Compose now use PostgreSQL 17 and RabbitMQ 4.4, as in production. RabbitMQ 3 no longer gets free updates. Local data of the older versions is still in the volumes `postgres-data` and `rabbitmq-data`.
+- Checked on 2026-12-24: the image, limited like the Render server, passed all 44 contract checks against the owner's Supabase database from the development laptop. The temporary schema used for that has been removed. Nothing has been deployed to Render yet.
 
 ## 5. Risks
 

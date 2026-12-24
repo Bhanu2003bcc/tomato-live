@@ -7,6 +7,15 @@ spring:
     url: ${DATABASE_URL}
     username: ${DATABASE_USERNAME}
     password: ${DATABASE_PASSWORD}
+    hikari:
+      schema: ${DATABASE_SCHEMA:public}
+      # The database limits connections across all running copies, and a deploy briefly runs two.
+      maximum-pool-size: ${DATABASE_POOL_SIZE:10}
+      data-source-properties:
+        # Keeps the values of a refused row, such as an email or password hash, out of errors and logs.
+        logServerErrorDetail: false
+  flyway:
+    default-schema: ${DATABASE_SCHEMA:public}
   jpa:
     open-in-view: false
     hibernate:
@@ -15,9 +24,9 @@ spring:
       hibernate.jdbc.batch_size: 50
   data:
     redis:
-      # No defaults: guessing localhost:6379 could write into an unrelated Redis on the machine.
-      host: ${REDIS_HOST}
-      port: ${REDIS_PORT}
+      # Either REDIS_URL, or REDIS_HOST and REDIS_PORT. No defaults: guessing localhost:6379 could write
+      # into an unrelated Redis on the machine.
+      url: ${REDIS_URL:redis://${REDIS_HOST}:${REDIS_PORT}}
       connect-timeout: 1s
       timeout: 2s
       repositories:
@@ -55,6 +64,9 @@ spring:
         fail-on-numbers-for-enums: true
 
 server:
+  port: ${PORT:8080}
+  # Hosts such as Render handle HTTPS and pass the original scheme in a header.
+  forward-headers-strategy: native
   shutdown: graceful
   error:
     include-stacktrace: never
@@ -70,6 +82,7 @@ management:
         enabled: true
 
 springdoc:
+  default-produces-media-type: application/json
   swagger-ui:
     path: /docs
 

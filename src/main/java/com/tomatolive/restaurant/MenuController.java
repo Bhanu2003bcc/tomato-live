@@ -4,6 +4,7 @@ import com.tomatolive.common.security.CurrentUser;
 import com.tomatolive.restaurant.MenuDtos.AddItemRequest;
 import com.tomatolive.restaurant.MenuDtos.ItemResponse;
 import com.tomatolive.restaurant.MenuDtos.MenuResponse;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.UUID;
@@ -30,11 +31,13 @@ class MenuController {
     }
 
     @GetMapping
+    @Operation(summary = "A restaurant's menu, with the item IDs an order needs (any signed-in user)")
     MenuResponse menu(@PathVariable UUID id) {
         return new MenuResponse(restaurants.menu(id).stream().map(ItemResponse::of).toList());
     }
 
     @PostMapping
+    @Operation(summary = "Add a menu item (that restaurant)")
     @ResponseStatus(HttpStatus.CREATED)
     ItemResponse add(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
             @Valid @RequestBody AddItemRequest request) {

@@ -17,3 +17,18 @@ jobs:
           java-version: 21
           cache: maven
       - run: ./mvnw -B -ntp verify
+  contract:
+    # Starts everything the way the README says, then checks it from the outside like an evaluator.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cp .env.example .env
+          sed -i "s/^JWT_SECRET=.*/JWT_SECRET=$(openssl rand -hex 32)/; s/^WEBHOOK_SECRET=.*/WEBHOOK_SECRET=whsec_ci/; s/^EVAL_ENABLED=.*/EVAL_ENABLED=true/" .env
+          docker compose --profile app up -d --build --wait --wait-timeout 300
+      - run: python3 scripts/contract_check.py http://localhost:8080
+        env:
+          WEBHOOK_SECRET: whsec_ci
+      - if: failure()
+        run: docker compose --profile app logs --tail 200

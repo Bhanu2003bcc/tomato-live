@@ -1,6 +1,6 @@
 # Tomato Live: API Contract Checklist
 
-**Status:** `/docs`, the actors hook, the three order endpoints, the payment webhook, rider location, rider offers, live tracking and support pass automated tests. All ten mandatory endpoints are accounted for.
+**Status:** `/docs`, the actors hook, the three order endpoints, the payment webhook, rider location, rider offers, live tracking and support pass automated tests. All ten mandatory endpoints are accounted for, and [scripts/contract_check.py](../scripts/contract_check.py) checks them against a running server. The [contract review](api/API_CONTRACT_REVIEW.md) compares them with the brief.
 
 The most important distinction in this document:
 
