@@ -1,0 +1,118 @@
+# Tomato Live: Technical Decisions
+
+**Status:** The owner asked to start building on 2026-12-24 without objecting to the recommendations, so the recommended defaults are in use. D-01 (own repository), D-02 (Spring Boot 4.1) and D-03 (no PostGIS) are implemented. D-04 (AI provider), D-05 (hosting) and confirmation of D-06 (order body) are still open.
+
+Decisions marked **Needs you** depend on information or preferences only the project owner has. For the rest, a general approval of the recommendations is enough. Detailed algorithm and schema design still belongs to Prompts 03 to 05.
+
+## 1. Decisions that need the owner
+
+### D-01 Git repository (Needs you)
+- **Question:** Where does this project's history live?
+- **Finding:** `/home/lol/Tomato` sits inside a git repository rooted at the home directory. Its only commit belongs to another project, and there is no remote. `.ssh`, `.gnupg` and shell history appear there as untracked files.
+- **Impact:** `git add .` run from the home directory could commit private keys. Commits and CI would mix projects.
+- **Recommended:** Run `git init` inside `/home/lol/Tomato` before any code. This leaves the home repository untouched. Decide separately whether that one should exist.
+- **Alternative:** Clone or create the project elsewhere.
+
+### D-02 Framework version (Needs you)
+- **Question:** The brief says Spring Boot 3.x. Free support for 3.5, the last 3.x line, ended on 30 June 2026.
+- **Impact:** A new project on 3.x starts without free security fixes and faces a major upgrade.
+- **Recommended:** Java 21, Spring Boot 4.1.x, Spring AI 2.0.x, springdoc 3.x. Spring documents Spring AI 2.0 as supporting Boot 4.0 and 4.1. Confirm exact patch versions in the first task.
+- **Alternative:** Boot 3.5.16, Spring AI 1.1.x, springdoc 2.8.x. More tutorials match it, which helps beginners, but it has no free security updates.
+- **Sources:** [Boot 3.5.16](https://spring.io/blog/2026/06/25/spring-boot-3-5-16-available-now/), [3.5 end of life](https://endoflife.ai/spring-boot/3.5) (third party), [Boot 4.1](https://spring.io/blog/2026/06/10/spring-boot-4/), [Spring AI 2.0](https://spring.io/blog/2026/06/12/spring-ai-2-0-0-GA-available-now/).
+
+### D-03 PostGIS (Needs you)
+- **Question:** The stack lists both PostGIS and Redis GEO. Are both needed?
+- **Recommended:** Use Redis GEO for finding riders and plain PostgreSQL for everything else. M3 accepts Redis GEO *or* PostGIS, and no requirement needs geographic SQL.
+- **Trade-off:** One less thing to learn and run. If zones or polygons are needed later, PostGIS can be added by migration.
+- **Alternative:** Use the PostGIS image from the start.
+
+### D-04 AI provider (Needs you)
+- **Question:** Which provider and model, and who supplies the key and pays?
+- **Impact:** M7 (10 points) needs a working key in the evaluation deployment.
+- **Recommended:** Keep it configurable through `AI_PROVIDER_API_KEY` and `AI_MODEL`, and choose the provider before Phase 7.
+
+### D-05 Deployment target (Needs you)
+- **Question:** Where will the evaluator reach the application?
+- **Impact:** The application, PostgreSQL, Redis and RabbitMQ must all run, and SSE needs a host that does not buffer or cut long connections. Small free plans may not suffice.
+- **Recommended:** One small virtual machine running Docker Compose behind HTTPS.
+- **Alternative:** A platform host with managed services.
+
+### D-06 Create-order body and prices (Needs you)
+- **Question:** What does the evaluator send to `POST /api/orders`, and where do prices come from?
+- **Impact:** The highest contract risk. If order creation fails, dispatch, tracking, payment and support cannot be evaluated either.
+- **Recommended:** First check the original assignment for a sample request. Without one, use `restaurant_id`, `items[].menu_item_id`, `quantity`, with server-side menu prices.
+- **Alternatives:** (a) Also accept items by `name` when they match the restaurant's menu. (b) Accept a client `price` for evaluation restaurants only. This is most tolerant but breaks the rule against trusting client totals, so it needs explicit approval.
+
+## 2. Contract and business rules
+
+| ID | Question | Recommended default | Alternatives | Impact |
+|---|---|---|---|---|
+| D-07 | The contract has no reject endpoint, but M4 requires rejection | Add `POST /api/riders/{id}/offers/{offerId}/reject` | Expiry only | An addition; no fixed endpoint changes |
+| D-08 | Auth paths and token format are not given | `/api/auth/register`, `/api/auth/login`; Bearer JWT; admin created by configuration, never by public registration | Other paths | Actor-hook tokens must use the same format |
+| D-09 | Several bodies, SSE events and error codes are not given | As in the [contract checklist](API_CONTRACT_CHECKLIST.md); `snake_case` JSON, matching `offer_id` and `rider_capacity` | camelCase | Evaluator compatibility |
+| D-10 | Who may make each transition, and when can orders be cancelled? | The table in [requirements section 6](PROJECT_REQUIREMENTS.md#6-order-states). No cancellation after pickup. Paid cancellations get a mock refund | Let customers cancel until `READY` | Refund and capacity logic |
+| D-11 | Idempotency details | Key is scoped per customer; same key with a different body returns 422; a missing key is allowed | Require the key (400) | Requiring it could break a caller that omits it |
+| D-12 | Webhook details | Tolerance 300 s each way; duplicates return 200; wrong amount returns 422 and leaves payment pending; failure type `payment.failed`; success after failure is honoured; success for a cancelled order is recorded and refunded | Tighter tolerance | Security against clock drift |
+
+## 3. Ambiguity register
+
+The twelve questions Prompt 02 asks to be investigated, plus two found during analysis.
+
+| Question | Impact | Recommended default | Alternative | Decision |
+|---|---|---|---|---|
+| Is payment before restaurant acceptance? | Order gating | Yes. M6 is explicit | None | Settled by the brief |
+| Webhook delivered twice? | Double effects | Unique event ID; second returns 200 with no effect. A *different* event ID for a paid order also changes nothing | None | D-12 |
+| Acceptance races with expiry? | Two riders for one order | Both lock the same rows; the first to commit wins. Accept also checks `expires_at` with the database clock | None safe | D-13 |
+| Several outstanding offers per rider? | Burst throughput | Yes, up to free capacity. One order has only one pending offer at a time | One offer per rider: simpler, slower | D-13 |
+| Does capacity include pending offers? | Overbooking | Yes: `active + reserved ≤ capacity` | Count accepted only: a rider may accept and then be refused | D-13 |
+| When is capacity reserved and released? | Leaked slots | Reserved with the offer; becomes active on accept; released on reject, expiry, cancel or delivery | None | D-13 |
+| Which cancellations are allowed? | State machine | See D-10 | See D-10 | D-10 |
+| Rider disconnects after assignment? | Stuck orders | Keep the assignment, mark tracking stale, alert operations. No automatic reassignment, since the rider may hold the food | Reassign before pickup after a timeout | D-14 |
+| ETA when the rider is stationary? | Misleading ETA | Distance divided by a configured average speed, so it holds steady and never becomes infinite | Rider's measured speed | D-15 |
+| No rider available? | Lost orders | Stay `READY`; retry with backoff; earlier non-responders become eligible again after a cooldown; flag for operations | Cancel after a limit | D-13 |
+| Outbox recovery after a crash? | Lost dispatch | Unpublished rows are picked up on restart; duplicates are expected and harmless | None | D-17 |
+| Tracking ownership check? | Location leak | Check order ownership on connect, before the first event; close when the order or token ends | None | D-08 |
+| Exactly 60 s of silence: online or offline? | Boundary test | Offline at 60 s. M3 says "silent for 60 seconds become offline"; section 4.3 says "no older than 60 seconds" is eligible. The mandatory requirement wins | Eligible at exactly 60 s | D-14 |
+| How far away may a rider be? | Who gets offers | "Configured radius" has no value in the brief: 5 km default, configurable | Widening radius | D-13 |
+
+## 4. Architecture choices
+
+| ID | Decision | Reason | Trade-off |
+|---|---|---|---|
+| D-13 | Offers are sequential and reserve capacity. PostgreSQL guarantees safety through conditional updates, row locks taken in a fixed order (order, offer, rider) and partial unique indexes | Works across several application instances; Redis locks alone do not | An ignored offer holds a slot for 30 s |
+| D-14 | Live location and last-seen time are kept in Redis, stamped with server time | Avoids constant PostgreSQL writes, and avoids pings competing for the locked rider row | After a Redis loss, riders are invisible until their next ping, about 5 s |
+| D-15 | ETA is straight-line distance times a road factor, divided by average speed, labelled as an estimate. Before pickup it covers rider → restaurant → customer | Simple and testable | Not real road time |
+| D-16 | The AI only phrases facts returned by backend tools. If it fails, a fixed template answers from the same facts | Tracking questions still work during an AI outage | Fallback wording is plainer |
+| D-17 | An outbox table is polled with `FOR UPDATE SKIP LOCKED`, then published to RabbitMQ with confirms | An order change and its event cannot be separated by a crash | A small polling delay |
+| D-18 | Offer expiry: a database sweep about every second finds expired offers | Survives restarts and cannot expire the wrong offer. The accept check enforces the exact 30 s regardless | Next offer can start about 1 s late. Prompt 04 must compare it with RabbitMQ delay queues |
+| D-19 | Start with one application instance; SSE connections are held in memory | Simplest correct start. Assignment safety does not depend on it | More instances need Redis pub/sub for SSE. The SSE connection target is also undefined |
+
+## 5. Risks
+
+| Risk | Likelihood | Effect | Response |
+|---|---|---|---|
+| Our guessed request bodies differ from the evaluator's | High | Severe | D-06, D-09: find the original assignment before Phase 2 |
+| Private files committed through the home-directory repository | Medium | Severe | D-01 first |
+| Capacity count drifts from reality | Medium | High | One transaction per change; check constraint; reconciliation query and test |
+| Slow dispatch when riders ignore offers: each costs 30 s, so four ignored offers delay an order by 2 minutes | High | Medium | Inherent in the brief's sequential rule; measure it in the simulator |
+| Burst exceeds rider capacity: 10 riders with capacity 2 can carry only 20 orders | High | Medium | Retry until slots free up; never drop an order |
+| Webhook JSON parsed before signature check, changing the bytes | Medium | High | Read raw bytes first; test with odd whitespace |
+| SSE buffered or cut by a proxy | Medium | High | Heartbeats; test through the real deployment |
+| Actors hook exposed publicly, issuing tokens to anyone | Medium | High | Off by default; 404 when off; turn off after evaluation |
+| AI invents facts or follows injected instructions | Medium | High | Tools enforce ownership; validate answers; fallback (D-16) |
+
+### Local machine checks
+
+| Finding | Consequence |
+|---|---|
+| Java 21, Maven 3.9 and Docker 29.5 are installed | Enough to start |
+| Port 6379 is in use by a local Valkey service | Publish the project's Redis on another host port |
+| Docker 29.5 here accepts API 1.40 or newer; [Testcontainers 1.x is reported to use 1.32](https://github.com/spring-projects/spring-boot/issues/48104) | Use Testcontainers 2.0.2 or newer |
+| 7.1 GB memory, about 1.9 GB available when checked | Run few containers at once; heavy load tests may need another machine |
+
+## 6. Conflicts found inside the brief
+
+1. **Document names.** Prompt 02 lists six files under `docs/requirements/`. The task request named four files under `docs/`. The four were created and contain the material of all six.
+2. **Actors hook timing.** The brief places it in Phase 8, but it is the easiest way to create test users. The roadmap moves a basic version to Phase 1 and keeps full verification in Phase 8.
+3. **Design before code.** Prompts 03 to 06 come before implementation in section 2. The roadmap keeps that order.
+4. **60-second boundary** and **PostGIS with Redis GEO:** see section 3 and D-03.
