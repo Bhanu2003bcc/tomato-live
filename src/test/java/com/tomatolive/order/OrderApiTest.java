@@ -11,16 +11,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import com.tomatolive.IntegrationTest;
 import com.tomatolive.infrastructure.outbox.Outbox;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -105,8 +99,7 @@ class OrderApiTest extends IntegrationTest {
 
     @Test
     void parallelRequestsWithOneKeyCreateOneOrder() throws Exception {
-        List<MockHttpServletResponse> responses = inParallel(20,
-                () -> place(customer(), "race", order(1)).andReturn().getResponse());
+        List<MockHttpServletResponse> responses = inParallel(Collections.nCopies(20, () -> place(customer(), "race", order(1)).andReturn().getResponse()));
 
         List<Integer> statuses = responses.stream().map(MockHttpServletResponse::getStatus).toList();
         assertThat(Collections.frequency(statuses, 201)).isEqualTo(1);
@@ -210,8 +203,7 @@ class OrderApiTest extends IntegrationTest {
     @Test
     void parallelCancellationsTakeEffectOnce() throws Exception {
         String id = newOrder();
-        List<Integer> statuses = inParallel(12,
-                () -> move(customer(), id, "CANCELLED").andReturn().getResponse().getStatus());
+        List<Integer> statuses = inParallel(Collections.nCopies(12, () -> move(customer(), id, "CANCELLED").andReturn().getResponse().getStatus()));
         assertThat(Collections.frequency(statuses, 200)).isEqualTo(1);
         assertThat(Collections.frequency(statuses, 409)).isEqualTo(11);
         assertThat(eventTypes(id)).containsExactly("OrderCreated", "OrderCancelled");
@@ -221,25 +213,6 @@ class OrderApiTest extends IntegrationTest {
     void outboxRefusesToRunOutsideATransaction() {
         assertThatThrownBy(() -> outbox.append("Test", UUID.randomUUID(), Map.of()))
                 .isInstanceOf(IllegalTransactionStateException.class);
-    }
-
-    private static <T> List<T> inParallel(int threads, Callable<T> task) throws Exception {
-        CountDownLatch start = new CountDownLatch(1);
-        try (ExecutorService pool = Executors.newFixedThreadPool(threads)) {
-            List<Future<T>> futures = new ArrayList<>();
-            for (int i = 0; i < threads; i++) {
-                futures.add(pool.submit(() -> {
-                    start.await();
-                    return task.call();
-                }));
-            }
-            start.countDown();
-            List<T> results = new ArrayList<>();
-            for (Future<T> future : futures) {
-                results.add(future.get());
-            }
-            return results;
-        }
     }
 
     private String newOrder() throws Exception {
@@ -309,7 +282,7 @@ class OrderApiTest extends IntegrationTest {
 
     private List<String> eventTypes(String id) {
         return jdbc.queryForList("select event_type from outbox_events where aggregate_id = ?::uuid "
-                + "order by created_at", String.class, id);
+                + "and event_type like 'Order%' order by created_at", String.class, id);
     }
 
     private List<String> historyOf(String id) {

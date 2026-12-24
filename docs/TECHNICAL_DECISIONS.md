@@ -98,7 +98,6 @@ The twelve questions Prompt 02 asks to be investigated, plus two found during an
 - The proposed order body (D-06) is in use but unconfirmed. It is defined only in `OrderDtos.CreateOrderRequest`.
 - An idempotency key matches on the meaning of the order (restaurant, item quantities, location), not on JSON formatting.
 - A replay returns the order as it is now, so its status may have moved on.
-- `PendingModulesConfig` stands in for dispatch by always refusing. Phase 5 removes it.
 
 ### Notes from Phase 3
 
@@ -114,6 +113,15 @@ The twelve questions Prompt 02 asks to be investigated, plus two found during an
 - An offline rider's last position is kept for 10 minutes so tracking can show it as stale.
 - If Redis is down, location pings return 503 and ordering continues to work.
 - Measured on the development laptop on 2026-12-24, with client and server on the same machine: 1,000 riders at 200 pings per second for 10 seconds, no errors, p95 4 ms. This is not a production figure.
+
+### Notes from Phase 5
+
+- Every dispatch change locks the order row first, then at most one rider row. Redis and RabbitMQ are never called while a lock is held.
+- A rider who declines or ignores an order is not offered it again for 60 seconds. If no one else is free, they are asked again after that.
+- With no rider available, an order is retried after 1, 2, 4 and then every 8 seconds.
+- An order that is `READY` for 60 seconds with nothing working on it is picked up again by a sweep, so a dead-lettered message cannot lose an order.
+- Failing messages move to the queue `dispatch.requests.dead` after three attempts. Nothing reads that queue automatically.
+- Measured on the development laptop on 2026-12-24: 100 orders in 10 seconds with 60 riders, and RabbitMQ stopped partway. All 100 were delivered, with no double assignment and no overbooking. Outside the outage, dispatch created the first offer in 0.12 s on average. This is not a production figure.
 
 ## 5. Risks
 

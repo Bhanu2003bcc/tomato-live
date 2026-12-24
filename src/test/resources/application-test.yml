@@ -1,6 +1,10 @@
 # Tests do not read .env. Testcontainers supplies the real addresses; these only satisfy the placeholders.
 REDIS_HOST: unused
 REDIS_PORT: 1
+RABBITMQ_HOST: unused
+RABBITMQ_PORT: 1
+RABBITMQ_USERNAME: unused
+RABBITMQ_PASSWORD: unused
 
 tomato:
   jwt:

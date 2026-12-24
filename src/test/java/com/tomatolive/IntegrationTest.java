@@ -4,6 +4,13 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import com.jayway.jsonpath.JsonPath;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -14,8 +21,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.lifecycle.Startables;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.rabbitmq.RabbitMQContainer;
 
-/** Base for tests that run the whole application against a real PostgreSQL and Redis shared by the test run. */
+/** Base for tests that run the whole application against a real PostgreSQL, Redis and RabbitMQ shared by the test run. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -27,8 +35,11 @@ public abstract class IntegrationTest {
     @ServiceConnection(name = "redis")
     static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7-alpine").withExposedPorts(6379);
 
+    @ServiceConnection
+    static final RabbitMQContainer RABBIT = new RabbitMQContainer("rabbitmq:3-management");
+
     static {
-        Startables.deepStart(POSTGRES, REDIS).join();
+        Startables.deepStart(POSTGRES, REDIS, RABBIT).join();
     }
 
     @Autowired
@@ -61,5 +72,22 @@ public abstract class IntegrationTest {
         return mvc.perform(post("/api/eval/actors").contentType(MediaType.APPLICATION_JSON).content("""
                 {"riders":%d,"restaurants":%d,"customers":%d,"near":{"lat":28.6139,"lng":77.2090},"rider_capacity":2}"""
                 .formatted(riders, restaurants, customers))).andReturn().getResponse().getContentAsString();
+    }
+
+    /** Starts all calls at the same moment and returns their results in order. */
+    protected static <T> List<T> inParallel(List<Callable<T>> calls) throws Exception {
+        CountDownLatch start = new CountDownLatch(1);
+        try (ExecutorService pool = Executors.newFixedThreadPool(calls.size())) {
+            List<Future<T>> futures = calls.stream().map(call -> pool.submit(() -> {
+                start.await();
+                return call.call();
+            })).toList();
+            start.countDown();
+            List<T> results = new ArrayList<>();
+            for (Future<T> future : futures) {
+                results.add(future.get());
+            }
+            return results;
+        }
     }
 }

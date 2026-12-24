@@ -35,20 +35,20 @@ class OrderService {
     private final OrderStatusChangeRepository history;
     private final RestaurantService restaurants;
     private final OrderPayments payments;
-    private final AssignmentLookup assignments;
+    private final OrderDispatch dispatch;
     private final Outbox outbox;
     private final TransactionTemplate transactions;
     private final Clock clock;
 
     OrderService(OrderRepository orders, OrderItemRepository orderItems, OrderStatusChangeRepository history,
-            RestaurantService restaurants, OrderPayments payments, AssignmentLookup assignments, Outbox outbox,
+            RestaurantService restaurants, OrderPayments payments, OrderDispatch dispatch, Outbox outbox,
             TransactionTemplate transactions, Clock clock) {
         this.orders = orders;
         this.orderItems = orderItems;
         this.history = history;
         this.restaurants = restaurants;
         this.payments = payments;
-        this.assignments = assignments;
+        this.dispatch = dispatch;
         this.outbox = outbox;
         this.transactions = transactions;
         this.clock = clock;
@@ -129,6 +129,9 @@ class OrderService {
         }
         if (next == OrderStatus.CANCELLED) {
             payments.refundIfPaid(orderId);
+            dispatch.onCancelled(orderId);
+        } else if (next == OrderStatus.DELIVERED) {
+            dispatch.onDelivered(orderId);
         }
         order.moveTo(next, now());
         record(order, previous, caller);
@@ -139,7 +142,7 @@ class OrderService {
         boolean allowed = switch (caller.role()) {
             case CUSTOMER -> order.getCustomerId().equals(caller.id());
             case RESTAURANT -> order.getRestaurantId().equals(caller.id());
-            case RIDER -> assignments.isAssignedTo(order.getId(), caller.id());
+            case RIDER -> dispatch.isAssignedTo(order.getId(), caller.id());
             case ADMIN -> true;
         };
         if (!allowed) {

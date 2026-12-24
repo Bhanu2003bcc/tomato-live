@@ -1,6 +1,6 @@
 # Tomato Live: API Contract Checklist
 
-**Status:** `/docs`, the actors hook, the three order endpoints, the payment webhook and rider location pass automated tests. The rest is not implemented. All ten mandatory endpoints are accounted for.
+**Status:** `/docs`, the actors hook, the three order endpoints, the payment webhook, rider location and rider offers pass automated tests. The rest is not implemented. All ten mandatory endpoints are accounted for.
 
 The most important distinction in this document:
 
@@ -14,8 +14,8 @@ The most important distinction in this document:
 | 1 | `POST /api/orders` | Customer | 201 | 2 | ☑ |
 | 2 | `POST /api/orders/{id}/status` | Depends on transition | 200 | 2 | ☑ |
 | 3 | `POST /api/riders/{id}/location` | That rider | 200 | 4 | ☑ |
-| 4 | `POST /api/riders/{id}/offers/{offerId}/accept` | That rider | 200 | 5 | ☐ |
-| 5 | `GET /api/riders/{id}/offers` | That rider | 200 | 5 | ☐ |
+| 4 | `POST /api/riders/{id}/offers/{offerId}/accept` | That rider | 200 | 5 | ☑ |
+| 5 | `GET /api/riders/{id}/offers` | That rider | 200 | 5 | ☑ |
 | 6 | `GET /api/orders/{id}` | Owner, restaurant, assigned rider, admin | 200 | 2 | ☑ |
 | 7 | `GET /api/orders/{id}/track` | Owner, admin | 200, `text/event-stream` | 6 | ☐ |
 | 8 | `POST /api/payments/webhook` | No JWT; signature instead | 200 | 3 | ☑ |
@@ -53,7 +53,7 @@ The most important distinction in this document:
 - ☑ Array lengths match the requested counts.
 - ☑ Disabled by default; enabled only by an explicit environment flag.
 - ☑ Separate from normal registration.
-- ☐ A rider's `id` is the same ID used in `/api/riders/{id}/...`.
+- ☑ A rider's `id` is the same ID used in `/api/riders/{id}/...`.
 
 ### Rider offers: `GET /api/riders/{id}/offers`
 
@@ -61,7 +61,7 @@ The most important distinction in this document:
 { "offers": [{ "offer_id": "...", "order_id": "..." }] }
 ```
 
-- ☐ `offers` is an empty array, not missing or null, when there are none.
+- ☑ `offers` is an empty array, not missing or null, when there are none.
 
 ### Payment webhook: `POST /api/payments/webhook`
 
@@ -81,9 +81,9 @@ Header: `X-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<raw bod
 - ☑ `100`, `100.0` and `100.00` are treated as the same amount.
 
 ### Behaviour visible through the API
-- ☐ Offers expire after 30 seconds.
+- ☑ Offers expire after 30 seconds.
 - ☑ Riders silent for 60 seconds are offline.
-- ☐ Dispatch runs after, not inside, the `READY` request.
+- ☑ Dispatch runs after, not inside, the `READY` request.
 - ☑ `ACCEPTED` is refused before payment succeeds.
 
 ## 3. Gaps in the contract
@@ -124,6 +124,7 @@ This needs an extra `GET /api/restaurants/{id}/menu` endpoint, and the actors ho
 | `GET /api/restaurants/{id}/menu` | Any signed-in user | Returns `items` with `id`, `name`, `price` |
 | `POST /api/restaurants/{id}/menu` | That restaurant | Adds an item |
 | `POST /api/payments/mock/{orderId}` | That order's customer | Development only, off by default (`MOCK_PAYMENTS_ENABLED`). Body `{ "succeed": true }` |
+| `POST /api/riders/{id}/offers/{offerId}/reject` | That rider | Declines an offer; the next rider is asked at once |
 
 Actor limits: each count is 0 to 1000 and `rider_capacity` is 1 to 100. Each evaluation restaurant gets a three-item menu.
 

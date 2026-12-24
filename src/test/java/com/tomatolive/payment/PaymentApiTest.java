@@ -21,10 +21,6 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import org.junit.jupiter.api.Test;
@@ -211,22 +207,6 @@ class PaymentApiTest extends IntegrationTest {
             mvc.perform(post("/api/payments/mock/" + order.id()).contentType(MediaType.APPLICATION_JSON)
                     .header("Authorization", "Bearer " + order.actor(stranger)).content("{\"succeed\":true}"))
                     .andExpect(status().isForbidden());
-        }
-    }
-
-    private static <T> List<T> inParallel(List<Callable<T>> calls) throws Exception {
-        CountDownLatch start = new CountDownLatch(1);
-        try (ExecutorService pool = Executors.newFixedThreadPool(calls.size())) {
-            List<Future<T>> futures = calls.stream().map(call -> pool.submit(() -> {
-                start.await();
-                return call.call();
-            })).toList();
-            start.countDown();
-            List<T> results = new ArrayList<>();
-            for (Future<T> future : futures) {
-                results.add(future.get());
-            }
-            return results;
         }
     }
 

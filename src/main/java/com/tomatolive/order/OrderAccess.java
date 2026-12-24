@@ -9,7 +9,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Read-only order facts for other modules, with ownership already checked. */
+/** Read-only order facts for other modules. */
 @Component
 public class OrderAccess {
 
@@ -17,6 +17,12 @@ public class OrderAccess {
 
     OrderAccess(OrderRepository orders) {
         this.orders = orders;
+    }
+
+    @Transactional(readOnly = true)
+    public UUID restaurantOf(UUID orderId) {
+        return orders.findById(orderId).map(Order::getRestaurantId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Order not found"));
     }
 
     @Transactional(readOnly = true)

@@ -22,6 +22,28 @@ spring:
       timeout: 2s
       repositories:
         enabled: false
+  rabbitmq:
+    host: ${RABBITMQ_HOST}
+    port: ${RABBITMQ_PORT}
+    username: ${RABBITMQ_USERNAME}
+    password: ${RABBITMQ_PASSWORD}
+    connection-timeout: 2s
+    publisher-confirm-type: simple
+    listener:
+      simple:
+        concurrency: 4
+        prefetch: 10
+        # After three failed attempts a message moves to the dead-letter queue.
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-retries: 2
+          initial-interval: 200ms
+  task:
+    scheduling:
+      pool:
+        # Several threads, so a slow broker cannot delay offer expiry.
+        size: 4
   jackson:
     property-naming-strategy: SNAKE_CASE
     deserialization:
@@ -69,6 +91,11 @@ tomato:
     # Lets customers "pay" without money. Never enable where payments are real.
     mock-enabled: ${MOCK_PAYMENTS_ENABLED:false}
     mock-webhook-url: ${MOCK_WEBHOOK_URL:http://localhost:${server.port:8080}/api/payments/webhook}
+  dispatch:
+    radius-meters: ${DISPATCH_RADIUS_METERS:5000}
+    offer-ttl: 30s
+    retry-max: 8s
+    offer-cooldown: 60s
   rider:
     default-capacity: ${RIDER_DEFAULT_CAPACITY:2}
   eval:

@@ -46,6 +46,12 @@ public class RestaurantService {
     }
 
     @Transactional(readOnly = true)
+    public GeoPoint location(UUID restaurantId) {
+        return restaurants.findById(restaurantId).map(Restaurant::getLocation)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Restaurant not found"));
+    }
+
+    @Transactional(readOnly = true)
     public List<MenuItem> menu(UUID restaurantId) {
         if (!restaurants.existsById(restaurantId)) {
             throw new ApiException(ErrorCode.NOT_FOUND, "Restaurant not found");
