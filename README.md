@@ -19,6 +19,8 @@ docker compose up -d --wait
 
 Accounts: register through `POST /api/auth/register`. An admin is created at startup when `ADMIN_EMAIL` and `ADMIN_PASSWORD` are set. `EVAL_ENABLED=true` turns on `POST /api/eval/actors`, which gives out tokens freely, so use it only for evaluation.
 
+To pay for an order locally, call `POST /api/payments/mock/{orderId}` with `{"succeed": true}`. It needs `MOCK_PAYMENTS_ENABLED=true` and sends a signed event through the real webhook. Set `MOCK_WEBHOOK_URL` if the application does not run on port 8080.
+
 ## Test
 
 ```bash

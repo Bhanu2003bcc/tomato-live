@@ -4,5 +4,8 @@ tomato:
   admin:
     email: Admin@Example.com
     password: admin-password
+  payment:
+    webhook-secret: test-webhook-secret
+    mock-enabled: true
   eval:
     enabled: true

@@ -98,7 +98,14 @@ The twelve questions Prompt 02 asks to be investigated, plus two found during an
 - The proposed order body (D-06) is in use but unconfirmed. It is defined only in `OrderDtos.CreateOrderRequest`.
 - An idempotency key matches on the meaning of the order (restaurant, item quantities, location), not on JSON formatting.
 - A replay returns the order as it is now, so its status may have moved on.
-- `PendingModulesConfig` stands in for payments and dispatch by always refusing. Phases 3 and 5 remove it.
+- `PendingModulesConfig` stands in for dispatch by always refusing. Phase 5 removes it.
+
+### Notes from Phase 3
+
+- The webhook locks the order row before the payment, the same order as cancellation, so the two cannot race or deadlock.
+- A refused event (wrong amount, unknown order) does not use up its event ID, so a corrected delivery can succeed.
+- Paying a cancelled order records the payment and then a refund. The refund is a record only, because the provider is a mock.
+- Webhook bodies are limited to 64 KB.
 
 ## 5. Risks
 

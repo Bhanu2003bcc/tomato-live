@@ -4,16 +4,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Stand-ins for modules that do not exist yet. Both refuse: no order counts as paid until Phase 3
- * and none has a rider until Phase 5. Each phase deletes its stand-in.
+ * Stand-in for dispatch, which does not exist yet: no order has a rider. Phase 5 deletes this class.
  */
 @Configuration
 class PendingModulesConfig {
-
-    @Bean
-    PaymentGate paymentGate() {
-        return orderId -> false;
-    }
 
     @Bean
     AssignmentLookup assignmentLookup() {

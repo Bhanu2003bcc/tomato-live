@@ -1,6 +1,6 @@
 # Tomato Live: API Contract Checklist
 
-**Status:** `/docs`, the actors hook and the three order endpoints pass automated tests. The rest is not implemented. All ten mandatory endpoints are accounted for.
+**Status:** `/docs`, the actors hook, the three order endpoints and the payment webhook pass automated tests. The rest is not implemented. All ten mandatory endpoints are accounted for.
 
 The most important distinction in this document:
 
@@ -18,7 +18,7 @@ The most important distinction in this document:
 | 5 | `GET /api/riders/{id}/offers` | That rider | 200 | 5 | ☐ |
 | 6 | `GET /api/orders/{id}` | Owner, restaurant, assigned rider, admin | 200 | 2 | ☑ |
 | 7 | `GET /api/orders/{id}/track` | Owner, admin | 200, `text/event-stream` | 6 | ☐ |
-| 8 | `POST /api/payments/webhook` | No JWT; signature instead | 200 | 3 | ☐ |
+| 8 | `POST /api/payments/webhook` | No JWT; signature instead | 200 | 3 | ☑ |
 | 9 | `POST /api/support/ask` | Customer | 200 | 7 | ☐ |
 | 10 | `POST /api/eval/actors` | No JWT; environment flag | 200 | 1 | ☑ |
 | + | `GET /docs` | Public | 200 or redirect to the UI | 0 | ☑ |
@@ -75,10 +75,10 @@ The most important distinction in this document:
 
 Header: `X-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<raw body>")>`
 
-- ☐ The signature is checked against the raw bytes, before JSON parsing.
+- ☑ The signature is checked against the raw bytes, before JSON parsing.
 - ☐ The evaluation deployment uses secret `whsec_aiopen_r2_test`, supplied through `WEBHOOK_SECRET`.
-- ☐ Timestamp tolerance, constant-time comparison, event deduplication, amount check, replay protection.
-- ☐ `100`, `100.0` and `100.00` are treated as the same amount.
+- ☑ Timestamp tolerance, constant-time comparison, event deduplication, amount check, replay protection.
+- ☑ `100`, `100.0` and `100.00` are treated as the same amount.
 
 ### Behaviour visible through the API
 - ☐ Offers expire after 30 seconds.
@@ -123,6 +123,7 @@ This needs an extra `GET /api/restaurants/{id}/menu` endpoint, and the actors ho
 | `POST /api/auth/login` | Public | Returns `id`, `role`, `token` |
 | `GET /api/restaurants/{id}/menu` | Any signed-in user | Returns `items` with `id`, `name`, `price` |
 | `POST /api/restaurants/{id}/menu` | That restaurant | Adds an item |
+| `POST /api/payments/mock/{orderId}` | That order's customer | Development only, off by default (`MOCK_PAYMENTS_ENABLED`). Body `{ "succeed": true }` |
 
 Actor limits: each count is 0 to 1000 and `rider_capacity` is 1 to 100. Each evaluation restaurant gets a three-item menu.
 
@@ -144,6 +145,8 @@ Actor limits: each count is 0 to 1000 and `rider_capacity` is 1 to 100. Each eva
 | Illegal transition; unpaid acceptance; offer expired, used or lost | 409 |
 | Idempotency key reused with a different body; webhook amount mismatch | 422 |
 | Rate limit, if added | 429 |
+
+The webhook answers `{ "result": "PROCESSED" }`, `DUPLICATE` or `IGNORED`. A signed event for an unknown order returns 404.
 
 A duplicate webhook event returns 200, so the provider stops retrying. An idempotent replay returns the original order with 200, and first creation returns 201.
 

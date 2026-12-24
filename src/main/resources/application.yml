@@ -54,6 +54,12 @@ tomato:
     # An admin account is created at startup only when both values are set.
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}
+  payment:
+    webhook-secret: ${WEBHOOK_SECRET}
+    timestamp-tolerance: 5m
+    # Lets customers "pay" without money. Never enable where payments are real.
+    mock-enabled: ${MOCK_PAYMENTS_ENABLED:false}
+    mock-webhook-url: ${MOCK_WEBHOOK_URL:http://localhost:${server.port:8080}/api/payments/webhook}
   rider:
     default-capacity: ${RIDER_DEFAULT_CAPACITY:2}
   eval:

@@ -34,14 +34,14 @@ class OrderService {
     private final OrderItemRepository orderItems;
     private final OrderStatusChangeRepository history;
     private final RestaurantService restaurants;
-    private final PaymentGate payments;
+    private final OrderPayments payments;
     private final AssignmentLookup assignments;
     private final Outbox outbox;
     private final TransactionTemplate transactions;
     private final Clock clock;
 
     OrderService(OrderRepository orders, OrderItemRepository orderItems, OrderStatusChangeRepository history,
-            RestaurantService restaurants, PaymentGate payments, AssignmentLookup assignments, Outbox outbox,
+            RestaurantService restaurants, OrderPayments payments, AssignmentLookup assignments, Outbox outbox,
             TransactionTemplate transactions, Clock clock) {
         this.orders = orders;
         this.orderItems = orderItems;
@@ -106,6 +106,7 @@ class OrderService {
                 request.deliveryLocation(), key, fingerprint, now()));
         List<OrderItem> items = orderItems.saveAll(menuItems.stream()
                 .map(item -> new OrderItem(order.getId(), item, quantities.get(item.getId()))).toList());
+        payments.open(order.getId(), total);
         record(order, null, caller);
         return OrderResponse.of(order, items);
     }
@@ -125,6 +126,9 @@ class OrderService {
         OrderStateMachine.check(previous, next, caller.role());
         if (next == OrderStatus.ACCEPTED && !payments.isPaid(orderId)) {
             throw new ApiException(ErrorCode.PAYMENT_REQUIRED, "The order has not been paid yet");
+        }
+        if (next == OrderStatus.CANCELLED) {
+            payments.refundIfPaid(orderId);
         }
         order.moveTo(next, now());
         record(order, previous, caller);

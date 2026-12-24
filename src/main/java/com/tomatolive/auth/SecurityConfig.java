@@ -27,6 +27,8 @@ class SecurityConfig {
                         .requestMatchers("/docs", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/actuator/health/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
+                        // Authenticated by its signature instead of a token.
+                        .requestMatchers(HttpMethod.POST, "/api/payments/webhook").permitAll()
                         // When the hook is off no controller exists, so callers get 404.
                         .requestMatchers(HttpMethod.POST, "/api/eval/actors").permitAll()
                         .anyRequest().authenticated())
