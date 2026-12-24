@@ -1,6 +1,6 @@
 # Tomato Live: API Contract Checklist
 
-**Status:** Contract recorded; nothing is implemented. All ten mandatory endpoints are accounted for.
+**Status:** `/docs` and the actors hook pass automated tests. The rest is not implemented. All ten mandatory endpoints are accounted for.
 
 The most important distinction in this document:
 
@@ -20,8 +20,8 @@ The most important distinction in this document:
 | 7 | `GET /api/orders/{id}/track` | Owner, admin | 200, `text/event-stream` | 6 | ☐ |
 | 8 | `POST /api/payments/webhook` | No JWT; signature instead | 200 | 3 | ☐ |
 | 9 | `POST /api/support/ask` | Customer | 200 | 7 | ☐ |
-| 10 | `POST /api/eval/actors` | No JWT; environment flag | 200 | 1 | ☐ |
-| + | `GET /docs` | Public | 200 or redirect to the UI | 0 | ☐ |
+| 10 | `POST /api/eval/actors` | No JWT; environment flag | 200 | 1 | ☑ |
+| + | `GET /docs` | Public | 200 or redirect to the UI | 0 | ☑ |
 
 ## 2. Fixed contracts
 
@@ -50,9 +50,9 @@ The most important distinction in this document:
 }
 ```
 
-- ☐ Array lengths match the requested counts.
-- ☐ Disabled by default; enabled only by an explicit environment flag.
-- ☐ Separate from normal registration.
+- ☑ Array lengths match the requested counts.
+- ☑ Disabled by default; enabled only by an explicit environment flag.
+- ☑ Separate from normal registration.
 - ☐ A rider's `id` is the same ID used in `/api/riders/{id}/...`.
 
 ### Rider offers: `GET /api/riders/{id}/offers`
@@ -114,6 +114,17 @@ Header: `X-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<raw bod
 ```
 
 This needs an extra `GET /api/restaurants/{id}/menu` endpoint, and the actors hook would give each evaluation restaurant a small menu. It is the clean design, but **an evaluator that knows only the fixed contract could not find a `menu_item_id`**. The original assignment, or a sample evaluator script, is the only reliable way to settle this. D-06 lists alternatives.
+
+### Supporting endpoints added so far
+
+| Endpoint | Role | Notes |
+|---|---|---|
+| `POST /api/auth/register` | Public | Customer, restaurant (needs `location`) or rider. Returns `id`, `role`, `token` |
+| `POST /api/auth/login` | Public | Returns `id`, `role`, `token` |
+| `GET /api/restaurants/{id}/menu` | Any signed-in user | Returns `items` with `id`, `name`, `price` |
+| `POST /api/restaurants/{id}/menu` | That restaurant | Adds an item |
+
+Actor limits: each count is 0 to 1000 and `rider_capacity` is 1 to 100. Each evaluation restaurant gets a three-item menu.
 
 ## 4. Proposed errors
 

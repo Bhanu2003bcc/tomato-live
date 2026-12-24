@@ -1,0 +1,8 @@
+tomato:
+  jwt:
+    secret: test-only-secret-that-is-at-least-32-bytes
+  admin:
+    email: Admin@Example.com
+    password: admin-password
+  eval:
+    enabled: true

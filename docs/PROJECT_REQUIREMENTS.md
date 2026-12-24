@@ -33,7 +33,7 @@ The hardest rule: **one order never goes to two riders, and no rider ever carrie
 ## 4. Requirements
 
 Priority: **Must** = mandatory in the brief. **Should** = good-to-have, or needed for quality. **Could** = bonus.
-Every test ID is planned, not written.
+Test IDs describe planned coverage; section 8 shows what exists.
 
 ### Functional (FR)
 
@@ -208,14 +208,14 @@ Every other pair is illegal, including skipping a step, going backwards, and lea
 
 | Requirement (weight) | Requirement IDs | Roadmap phase | Status |
 |---|---|---|---|
-| M1 API and auth (10) | FR-01, 02, 03, 24; SEC-01 | 0, 1 | Not started |
+| M1 API and auth (10) | FR-01, 02, 03, 24; SEC-01 | 0, 1 | Built and tested; validation and docs grow with each phase |
 | M2 State machine, idempotency (15) | FR-04 to 08 | 2 | Not started |
 | M3 Location store (10) | FR-09, 10; PERF-03 | 4 | Not started |
 | M4 Dispatch concurrency (20) | FR-11 to 15; DATA-01 to 05, 08; INT-01 | 5 | Not started |
 | M5 Tracking and ETA (15) | FR-16, 17; SEC-04; PERF-04 | 6 | Not started |
 | M6 Payment webhook (10) | FR-18 to 20; DATA-06; SEC-02, 03 | 3 | Not started |
 | M7 AI support (10) | FR-21, 22; SEC-05; INT-03 | 7 | Not started |
-| Engineering (10) | NFR, TEST, DEP | All, mainly 0, 9, 10 | Not started |
-| Evaluator hooks (no separate weight) | FR-12, 23; TEST-03 | 1, 5, 8 | Not started |
+| Engineering (10) | NFR, TEST, DEP | All, mainly 0, 9, 10 | In progress: Compose for infrastructure, CI build and tests |
+| Evaluator hooks (no separate weight) | FR-12, 23; TEST-03 | 1, 5, 8 | Actors hook built and tested; offers not started |
 | G1, G2 | TEST-02; FR-25 | 5, 9 | Not started |
 | Bonuses | FR-26 to 28 | After 10 | Not planned |

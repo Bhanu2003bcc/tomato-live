@@ -1,0 +1,44 @@
+package com.tomatolive.restaurant;
+
+import com.tomatolive.common.security.CurrentUser;
+import com.tomatolive.restaurant.MenuDtos.AddItemRequest;
+import com.tomatolive.restaurant.MenuDtos.ItemResponse;
+import com.tomatolive.restaurant.MenuDtos.MenuResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/restaurants/{id}/menu")
+@Tag(name = "Restaurants")
+class MenuController {
+
+    private final RestaurantService restaurants;
+
+    MenuController(RestaurantService restaurants) {
+        this.restaurants = restaurants;
+    }
+
+    @GetMapping
+    MenuResponse menu(@PathVariable UUID id) {
+        return new MenuResponse(restaurants.menu(id).stream().map(ItemResponse::of).toList());
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    ItemResponse add(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
+            @Valid @RequestBody AddItemRequest request) {
+        return ItemResponse.of(
+                restaurants.addMenuItem(CurrentUser.from(jwt), id, request.name(), request.price()));
+    }
+}

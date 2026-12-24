@@ -87,6 +87,12 @@ The twelve questions Prompt 02 asks to be investigated, plus two found during an
 | D-18 | Offer expiry: a database sweep about every second finds expired offers | Survives restarts and cannot expire the wrong offer. The accept check enforces the exact 30 s regardless | Next offer can start about 1 s late. Prompt 04 must compare it with RabbitMQ delay queues |
 | D-19 | Start with one application instance; SSE connections are held in memory | Simplest correct start. Assignment safety does not depend on it | More instances need Redis pub/sub for SSE. The SSE connection target is also undefined |
 
+### Notes from Phase 1
+
+- A restaurant or rider has the same ID as its user account, so the token's subject is the ID used in URLs.
+- Tokens last 12 hours (`JWT_TTL`). Disabling an account blocks login but does not cancel tokens already issued.
+- `near` is used to place restaurants. Riders get a starting position in Phase 4, when location storage exists.
+
 ## 5. Risks
 
 | Risk | Likelihood | Effect | Response |

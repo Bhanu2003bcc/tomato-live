@@ -1,6 +1,6 @@
 # Tomato Live: Implementation Roadmap
 
-**Status:** Phase 0 complete. Next: Phase 1. The separate design documents (Prompts 03 to 06) were skipped when the owner asked to start building; design choices are recorded in the technical decisions instead.
+**Status:** Phases 0 and 1 complete. Next: Phase 2. The separate design documents (Prompts 03 to 06) were skipped when the owner asked to start building; design choices are recorded in the technical decisions instead.
 
 Each numbered task is meant to be built, tested and reviewed alone. A phase is complete only when its exit check passes in an automated test.
 
@@ -58,7 +58,7 @@ Depends on: 0.
 |---|---|
 | 1.1 | Users with password hashing; registration and login |
 | 1.2 | JWT checking and role rules |
-| 1.3 | Restaurant (with menu), rider and customer profiles; shared ownership checks |
+| 1.3 | Restaurant (with menu) and rider profiles; shared ownership checks. A customer needs no profile table: it is a user with the customer role |
 | 1.4 | `POST /api/eval/actors`, off by default |
 
 **Exit check:** hook tokens work; wrong role, wrong owner and expired tokens are refused; the hook returns 404 when off.

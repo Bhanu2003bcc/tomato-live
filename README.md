@@ -17,6 +17,8 @@ docker compose up -d --wait
 - API documentation: http://localhost:8080/docs
 - Health: http://localhost:8080/actuator/health
 
+Accounts: register through `POST /api/auth/register`. An admin is created at startup when `ADMIN_EMAIL` and `ADMIN_PASSWORD` are set. `EVAL_ENABLED=true` turns on `POST /api/eval/actors`, which gives out tokens freely, so use it only for evaluation.
+
 ## Test
 
 ```bash

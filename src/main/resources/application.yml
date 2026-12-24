@@ -38,3 +38,16 @@ springdoc:
 logging:
   pattern:
     correlation: "[%X{correlation_id:-}] "
+
+tomato:
+  jwt:
+    secret: ${JWT_SECRET}
+    ttl: ${JWT_TTL:12h}
+  admin:
+    # An admin account is created at startup only when both values are set.
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+  rider:
+    default-capacity: ${RIDER_DEFAULT_CAPACITY:2}
+  eval:
+    enabled: ${EVAL_ENABLED:false}
