@@ -1,6 +1,6 @@
 # Tomato Live: Technical Decisions
 
-**Status:** The owner asked to start building on 2026-12-24 without objecting to the recommendations, so the recommended defaults are in use. D-01 (own repository), D-02 (Spring Boot 4.1) and D-03 (no PostGIS) are implemented. D-04 (AI provider), D-05 (hosting) and confirmation of D-06 (order body) are still open.
+**Status:** The owner asked to start building on 2026-12-24 without objecting to the recommendations, so the recommended defaults are in use. D-01 (own repository), D-02 (Spring Boot 4.1) and D-03 (no PostGIS) are implemented. D-04 is settled: Gemini, chosen by the owner. D-05 (hosting) and confirmation of D-06 (order body) are still open.
 
 Decisions marked **Needs you** depend on information or preferences only the project owner has. For the rest, a general approval of the recommendations is enough. Detailed algorithm and schema design still belongs to Prompts 03 to 05.
 
@@ -26,10 +26,11 @@ Decisions marked **Needs you** depend on information or preferences only the pro
 - **Trade-off:** One less thing to learn and run. If zones or polygons are needed later, PostGIS can be added by migration.
 - **Alternative:** Use the PostGIS image from the start.
 
-### D-04 AI provider (Needs you)
+### D-04 AI provider (Settled: Gemini)
 - **Question:** Which provider and model, and who supplies the key and pays?
 - **Impact:** M7 (10 points) needs a working key in the evaluation deployment.
 - **Recommended:** Keep it configurable through `AI_PROVIDER_API_KEY` and `AI_MODEL`, and choose the provider before Phase 7.
+- **Outcome:** Gemini, default model `gemini-3.8-flash` (stable, with a free tier and no announced shutdown on 2026-12-24). The owner still has to supply a key; until then answers come from templates.
 
 ### D-05 Deployment target (Needs you)
 - **Question:** Where will the evaluator reach the application?
@@ -130,6 +131,15 @@ The twelve questions Prompt 02 asks to be investigated, plus two found during an
 - There is no replay with `Last-Event-ID`. Reconnecting gives a new snapshot.
 - The application starts without Redis or RabbitMQ and connects when they appear.
 - Checked live on 2026-12-24 with two servers on the development laptop: status changes made on one reached a customer on the other in about 0.2 s. With 1,000 streams and 100 pings per second, all 3,000 location events arrived, p95 7 ms. This is not a production figure.
+
+### Notes from Phase 7
+
+- Details are in [AI support design](ai/AI_SUPPORT_DESIGN.md), [tool catalog](ai/TOOL_CATALOG.md) and [delay classification](ai/DELAY_CLASSIFICATION.md).
+- Tools take no order ID. The brief shows one, but fixing the order in the request removes the risk of the model choosing another.
+- Delays are calculated when asked instead of being stored in a `delay_reasons` table.
+- What counts as late is an assumption, because the brief gives no promised delivery time.
+- Spring AI 2.0.4 is used as a plain library. Its starter is meant to configure the model at startup, and the application must start without a key.
+- Checked live on 2026-12-24 on the development laptop with 100,000 synthetic orders: the delay report took about 2 s, and 2,000 template answers at 20 at once had p95 53 ms. This is not a production figure. No real Gemini answer has been tested.
 
 ## 5. Risks
 

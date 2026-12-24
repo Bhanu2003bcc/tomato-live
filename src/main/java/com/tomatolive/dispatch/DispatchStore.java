@@ -50,8 +50,10 @@ class DispatchStore {
     UUID createOffer(UUID orderId, UUID riderId, double distanceMeters, Duration ttl) {
         UUID id = UUID.randomUUID();
         jdbc.sql("""
-                INSERT INTO rider_offers (id, order_id, rider_id, status, distance_meters, created_at, expires_at)
-                SELECT :id, :order, :rider, 'PENDING', :distance, t.now, t.now + make_interval(secs => :seconds)
+                INSERT INTO rider_offers
+                    (id, order_id, rider_id, status, distance_meters, created_at, expires_at, failed_searches)
+                SELECT :id, :order, :rider, 'PENDING', :distance, t.now, t.now + make_interval(secs => :seconds),
+                    coalesce((SELECT attempts FROM dispatch_retries WHERE order_id = :order), 0)
                 FROM (SELECT clock_timestamp() AS now) t
                 """).param("id", id).param("order", orderId).param("rider", riderId)
                 .param("distance", distanceMeters).param("seconds", (double) ttl.toSeconds()).update();

@@ -100,6 +100,19 @@ tomato:
     average-speed-kmh: ${TRACKING_SPEED_KMH:20}
     road-factor: 1.3
     max-streams-per-order: 10
+  support:
+    # Without a key, support answers come from templates and nothing is sent to Google.
+    api-key: ${AI_PROVIDER_API_KEY:}
+    model: ${AI_MODEL:gemini-3.8-flash}
+    ai-timeout: ${AI_TIMEOUT:12s}
+    # A step that takes longer than this makes an order late. Assumed values; the brief gives none.
+    limits:
+      acceptance: 10m
+      preparation: 30m
+      rider-search: 5m
+      pickup: 15m
+      delivery: 10m
+      overall: 60m
   rider:
     default-capacity: ${RIDER_DEFAULT_CAPACITY:2}
   eval:

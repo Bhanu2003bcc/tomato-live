@@ -1,6 +1,6 @@
 # Tomato Live: API Contract Checklist
 
-**Status:** `/docs`, the actors hook, the three order endpoints, the payment webhook, rider location, rider offers and live tracking pass automated tests. The rest is not implemented. All ten mandatory endpoints are accounted for.
+**Status:** `/docs`, the actors hook, the three order endpoints, the payment webhook, rider location, rider offers, live tracking and support pass automated tests. All ten mandatory endpoints are accounted for.
 
 The most important distinction in this document:
 
@@ -19,7 +19,7 @@ The most important distinction in this document:
 | 6 | `GET /api/orders/{id}` | Owner, restaurant, assigned rider, admin | 200 | 2 | ☑ |
 | 7 | `GET /api/orders/{id}/track` | Owner, admin | 200, `text/event-stream` | 6 | ☑ |
 | 8 | `POST /api/payments/webhook` | No JWT; signature instead | 200 | 3 | ☑ |
-| 9 | `POST /api/support/ask` | Customer | 200 | 7 | ☐ |
+| 9 | `POST /api/support/ask` | Customer | 200 | 7 | ☑ |
 | 10 | `POST /api/eval/actors` | No JWT; environment flag | 200 | 1 | ☑ |
 | + | `GET /docs` | Public | 200 or redirect to the UI | 0 | ☑ |
 
@@ -98,7 +98,7 @@ Header: `X-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<raw bod
 | Status request body | Used throughout the evaluator flow | `{ "status": "ACCEPTED" }` | D-09 |
 | Location request body | Same | `{ "lat": 28.61, "lng": 77.20 }`, matching the names in `near` | D-09 |
 | Accept response body | A client may check it | `offer_id`, `order_id`, `status` | D-09 |
-| Support request and response bodies | A client must send an order reference | Request `{ "order_id", "question" }`; response `{ "answer", "order_id", "status" }` | D-09 |
+| Support request and response bodies | A client must send an order reference | Request `{ "order_id", "question" }`; response `{ "answer", "order_id", "status", "answered_by" }` | D-09 |
 | SSE event names and fields | Clients parse them | Events `snapshot`, `location`, `status`, `eta` | D-09 |
 | Error body and status codes | M1 asks for consistency, not a shape | Section 4 | D-09 |
 | Behaviour without `Idempotency-Key` | "Must support" does not say "must require" | Accept the request; no deduplication | D-11 |
@@ -138,6 +138,7 @@ A comment line is sent every 15 seconds to keep the connection open. The stream 
 | `POST /api/restaurants/{id}/menu` | That restaurant | Adds an item |
 | `POST /api/payments/mock/{orderId}` | That order's customer | Development only, off by default (`MOCK_PAYMENTS_ENABLED`). Body `{ "succeed": true }` |
 | `POST /api/riders/{id}/offers/{offerId}/reject` | That rider | Declines an offer; the next rider is asked at once |
+| `GET /api/support/delays?hours=24` | Admin | Late orders by category |
 
 Actor limits: each count is 0 to 1000 and `rider_capacity` is 1 to 100. Each evaluation restaurant gets a three-item menu.
 

@@ -1,6 +1,6 @@
 # Tomato Live: Implementation Roadmap
 
-**Status:** Phases 0 to 6 complete. Next: Phase 7. The independent dispatch review (Prompt 10) has not been done; only the author has reviewed the code. The separate design documents (Prompts 03 to 06) were skipped when the owner asked to start building; design choices are recorded in the technical decisions instead.
+**Status:** Phases 0 to 7 complete. Next: Phase 8. Phase 7 has not been tried with a real Gemini key. The independent dispatch review (Prompt 10) has not been done; only the author has reviewed the code. The separate design documents (Prompts 03 to 06) were skipped when the owner asked to start building; design choices are recorded in the technical decisions instead.
 
 Each numbered task is meant to be built, tested and reviewed alone. A phase is complete only when its exit check passes in an automated test.
 

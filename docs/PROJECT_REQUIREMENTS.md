@@ -60,7 +60,7 @@ Test IDs describe planned coverage; section 8 shows what exists.
 | FR-19 | Payment gates acceptance (M6) | Must | order, payment | status endpoint | `ACCEPTED` before payment returns 409 | T-PAY-2 |
 | FR-20 | Mock payment provider (M6) | Must | payment | Signed call to the webhook | Sends the same signed format an outside caller would | T-PAY-3 |
 | FR-21 | Grounded AI support (M7) | Must | support | `POST /api/support/ask` | Status, ETA and reasons match the database; unknown facts are stated as unknown | T-AI-1 |
-| FR-22 | Classify delay reasons for operations (M7) | Must | support | `delay_reasons` | Each late order gets one category from Prompt 13; recorded facts and AI guesses are labelled apart | T-AI-2 |
+| FR-22 | Classify delay reasons for operations (M7) | Must | support | `GET /api/support/delays` | Each late order gets one category from Prompt 13; recorded facts and AI guesses are labelled apart | T-AI-2 |
 | FR-23 | Evaluation actors hook | Must | eval | `POST /api/eval/actors` | Exact shape; off by default; tokens work on normal endpoints | T-EVAL-1 |
 | FR-24 | OpenAPI at `/docs` | Must | common | `/docs` | All ten contract endpoints are listed with schemas and JWT security | T-DOC-1 |
 | FR-25 | Simulator: 200 orders, 100 moving riders (G2) | Should | scripts | Public API only | Zero duplicate assignments and capacity violations | T-SIM-1 |
@@ -214,7 +214,7 @@ Every other pair is illegal, including skipping a step, going backwards, and lea
 | M4 Dispatch concurrency (20) | FR-11 to 15; DATA-01 to 05, 08; INT-01 | 5 | Built and tested, including races; independent review outstanding |
 | M5 Tracking and ETA (15) | FR-16, 17; SEC-04; PERF-04 | 6 | Built and tested |
 | M6 Payment webhook (10) | FR-18 to 20; DATA-06; SEC-02, 03 | 3 | Built and tested |
-| M7 AI support (10) | FR-21, 22; SEC-05; INT-03 | 7 | Not started |
+| M7 AI support (10) | FR-21, 22; SEC-05; INT-03 | 7 | Built and tested with a stand-in for Gemini; real Gemini answers not yet tried |
 | Engineering (10) | NFR, TEST, DEP | All, mainly 0, 9, 10 | In progress: Compose for infrastructure, CI build and tests |
 | Evaluator hooks (no separate weight) | FR-12, 23; TEST-03 | 1, 5, 8 | Actors hook and offers built and tested; full contract check in Phase 8 |
 | G1, G2 | TEST-02; FR-25 | 5, 9 | G1 built and tested; G2 not started |

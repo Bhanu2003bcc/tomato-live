@@ -15,5 +15,8 @@ tomato:
   payment:
     webhook-secret: test-webhook-secret
     mock-enabled: true
+  support:
+    # Even with a key in the shell, tests must not call a real provider.
+    api-key: ""
   eval:
     enabled: true

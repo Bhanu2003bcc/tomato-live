@@ -164,6 +164,9 @@ class DispatchTest extends IntegrationTest {
         ridersAt(1000);
         awaitOffer(0, order);
         assertThat(retries(order)).isZero();
+        // Kept with the offer, so a slow search can still be explained later.
+        assertThat(jdbc.queryForObject("SELECT failed_searches FROM rider_offers WHERE order_id = ?::uuid",
+                Integer.class, order)).isPositive();
     }
 
     @Test

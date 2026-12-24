@@ -13,6 +13,7 @@ import com.tomatolive.tracking.TrackingView.Eta;
 import com.tomatolive.tracking.TrackingView.EtaUnavailable;
 import com.tomatolive.tracking.TrackingView.Location;
 import com.tomatolive.user.Role;
+import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -56,6 +57,11 @@ public class TrackingService {
     public TrackingView current(CurrentUser caller, UUID orderId) {
         requireAccess(caller, orderId);
         return view(route(orderId));
+    }
+
+    /** Estimated riding time between two places, with the same assumptions as the ETA. */
+    public Duration travelTime(GeoPoint from, GeoPoint to) {
+        return Duration.ofSeconds(estimator.seconds(from, from, to, true));
     }
 
     Route route(UUID orderId) {
