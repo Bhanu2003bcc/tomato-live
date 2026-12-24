@@ -85,7 +85,7 @@ The twelve questions Prompt 02 asks to be investigated, plus two found during an
 | D-16 | The AI only phrases facts returned by backend tools. If it fails, a fixed template answers from the same facts | Tracking questions still work during an AI outage | Fallback wording is plainer |
 | D-17 | An outbox table is polled with `FOR UPDATE SKIP LOCKED`, then published to RabbitMQ with confirms | An order change and its event cannot be separated by a crash | A small polling delay |
 | D-18 | Offer expiry: a database sweep about every second finds expired offers | Survives restarts and cannot expire the wrong offer. The accept check enforces the exact 30 s regardless | Next offer can start about 1 s late. Prompt 04 must compare it with RabbitMQ delay queues |
-| D-19 | Start with one application instance; SSE connections are held in memory | Simplest correct start. Assignment safety does not depend on it | More instances need Redis pub/sub for SSE. The SSE connection target is also undefined |
+| D-19 | Each server holds its own SSE connections in memory. Every server receives all order events (RabbitMQ) and rider movements (Redis pub/sub) | Several servers work without sticky sessions, at little extra cost | Every server handles every ping. The SSE connection target is undefined in the brief |
 
 ### Notes from Phase 1
 
@@ -122,6 +122,14 @@ The twelve questions Prompt 02 asks to be investigated, plus two found during an
 - An order that is `READY` for 60 seconds with nothing working on it is picked up again by a sweep, so a dead-lettered message cannot lose an order.
 - Failing messages move to the queue `dispatch.requests.dead` after three attempts. Nothing reads that queue automatically.
 - Measured on the development laptop on 2026-12-24: 100 orders in 10 seconds with 60 riders, and RabbitMQ stopped partway. All 100 were delivered, with no double assignment and no overbooking. Outside the outage, dispatch created the first offer in 0.12 s on average. This is not a production figure.
+
+### Notes from Phase 6
+
+- A trigger only says that something changed. The server then compares the current facts with what each viewer was last told and sends the difference, so lost or repeated triggers do no harm. A refresh every 15 seconds repairs anything missed.
+- The ETA assumes 20 km/h (`TRACKING_SPEED_KMH`) and roads 1.3 times longer than a straight line. Both are guesses, not calibrated. Food preparation and rider search time are not included.
+- There is no replay with `Last-Event-ID`. Reconnecting gives a new snapshot.
+- The application starts without Redis or RabbitMQ and connects when they appear.
+- Checked live on 2026-12-24 with two servers on the development laptop: status changes made on one reached a customer on the other in about 0.2 s. With 1,000 streams and 100 pings per second, all 3,000 location events arrived, p95 7 ms. This is not a production figure.
 
 ## 5. Risks
 

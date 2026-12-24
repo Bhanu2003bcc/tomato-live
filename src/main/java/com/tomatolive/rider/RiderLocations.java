@@ -33,15 +33,19 @@ public class RiderLocations {
     /** Offline riders stay known for a while, so tracking can show a last position marked as stale. */
     static final Duration FORGET_AFTER = Duration.ofMinutes(10);
 
+    /** Every ping publishes the rider's ID here. */
+    public static final String MOVED_CHANNEL = "riders:moved";
+
     private static final String POSITIONS = "riders:positions";
     private static final String LAST_SEEN = "riders:last-seen";
-    private static final List<String> KEYS = List.of(POSITIONS, LAST_SEEN);
+    private static final List<String> KEYS = List.of(POSITIONS, LAST_SEEN, MOVED_CHANNEL);
 
     /** Scripts run atomically, so the two structures never disagree. */
     private static final RedisScript<Long> RECORD = RedisScript.of("""
             for i = 2, #ARGV, 3 do
               redis.call('GEOADD', KEYS[1], ARGV[i], ARGV[i + 1], ARGV[i + 2])
               redis.call('ZADD', KEYS[2], ARGV[1], ARGV[i + 2])
+              redis.call('PUBLISH', KEYS[3], ARGV[i + 2])
             end
             return 1
             """, Long.class);

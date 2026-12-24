@@ -14,6 +14,10 @@ public enum OrderStatus {
         this.eventType = eventType;
     }
 
+    public boolean isFinal() {
+        return this == DELIVERED || this == CANCELLED;
+    }
+
     /** Name of the event published when an order enters this status. */
     public String eventType() {
         return eventType;

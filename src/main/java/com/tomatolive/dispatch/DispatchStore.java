@@ -134,6 +134,11 @@ class DispatchStore {
                 """).param("order", orderId).param("rider", riderId).query(Boolean.class).single();
     }
 
+    Optional<UUID> activeRider(UUID orderId) {
+        return jdbc.sql("SELECT rider_id FROM rider_assignments WHERE order_id = :order AND status = 'ACTIVE'")
+                .param("order", orderId).query(UUID.class).optional();
+    }
+
     /** Waits 1, 2, 4... seconds, up to the maximum. */
     void scheduleRetry(UUID orderId, Duration max) {
         jdbc.sql("""

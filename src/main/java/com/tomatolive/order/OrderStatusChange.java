@@ -32,4 +32,12 @@ class OrderStatusChange extends BaseEntity {
         this.actorId = actorId;
         this.changedAt = changedAt;
     }
+
+    OrderStatus getToStatus() {
+        return toStatus;
+    }
+
+    Instant getChangedAt() {
+        return changedAt;
+    }
 }

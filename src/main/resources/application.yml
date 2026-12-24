@@ -96,6 +96,10 @@ tomato:
     offer-ttl: 30s
     retry-max: 8s
     offer-cooldown: 60s
+  tracking:
+    average-speed-kmh: ${TRACKING_SPEED_KMH:20}
+    road-factor: 1.3
+    max-streams-per-order: 10
   rider:
     default-capacity: ${RIDER_DEFAULT_CAPACITY:2}
   eval:

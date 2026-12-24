@@ -212,7 +212,7 @@ Every other pair is illegal, including skipping a step, going backwards, and lea
 | M2 State machine, idempotency (15) | FR-04 to 08 | 2 | Built and tested |
 | M3 Location store (10) | FR-09, 10; PERF-03 | 4 | Built and tested |
 | M4 Dispatch concurrency (20) | FR-11 to 15; DATA-01 to 05, 08; INT-01 | 5 | Built and tested, including races; independent review outstanding |
-| M5 Tracking and ETA (15) | FR-16, 17; SEC-04; PERF-04 | 6 | Not started |
+| M5 Tracking and ETA (15) | FR-16, 17; SEC-04; PERF-04 | 6 | Built and tested |
 | M6 Payment webhook (10) | FR-18 to 20; DATA-06; SEC-02, 03 | 3 | Built and tested |
 | M7 AI support (10) | FR-21, 22; SEC-05; INT-03 | 7 | Not started |
 | Engineering (10) | NFR, TEST, DEP | All, mainly 0, 9, 10 | In progress: Compose for infrastructure, CI build and tests |

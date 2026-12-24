@@ -1,6 +1,6 @@
 # Tomato Live: API Contract Checklist
 
-**Status:** `/docs`, the actors hook, the three order endpoints, the payment webhook, rider location and rider offers pass automated tests. The rest is not implemented. All ten mandatory endpoints are accounted for.
+**Status:** `/docs`, the actors hook, the three order endpoints, the payment webhook, rider location, rider offers and live tracking pass automated tests. The rest is not implemented. All ten mandatory endpoints are accounted for.
 
 The most important distinction in this document:
 
@@ -17,7 +17,7 @@ The most important distinction in this document:
 | 4 | `POST /api/riders/{id}/offers/{offerId}/accept` | That rider | 200 | 5 | ☑ |
 | 5 | `GET /api/riders/{id}/offers` | That rider | 200 | 5 | ☑ |
 | 6 | `GET /api/orders/{id}` | Owner, restaurant, assigned rider, admin | 200 | 2 | ☑ |
-| 7 | `GET /api/orders/{id}/track` | Owner, admin | 200, `text/event-stream` | 6 | ☐ |
+| 7 | `GET /api/orders/{id}/track` | Owner, admin | 200, `text/event-stream` | 6 | ☑ |
 | 8 | `POST /api/payments/webhook` | No JWT; signature instead | 200 | 3 | ☑ |
 | 9 | `POST /api/support/ask` | Customer | 200 | 7 | ☐ |
 | 10 | `POST /api/eval/actors` | No JWT; environment flag | 200 | 1 | ☑ |
@@ -115,6 +115,19 @@ Header: `X-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<raw bod
 
 This needs an extra `GET /api/restaurants/{id}/menu` endpoint, and the actors hook would give each evaluation restaurant a small menu. It is the clean design, but **an evaluator that knows only the fixed contract could not find a `menu_item_id`**. The original assignment, or a sample evaluator script, is the only reliable way to settle this. D-06 lists alternatives.
 
+### Tracking events in use
+
+`location` is null in the snapshot until a rider accepts. `eta` holds exactly one non-null value.
+
+| Event | Fields |
+|---|---|
+| `snapshot` (always first) | `order_id`, `status`, `location`, `eta` |
+| `status` | `status`, `changed_at` |
+| `location` | `lat`, `lng`, `recorded_at`, `stale` |
+| `eta` | `eta_seconds`, or `unavailable_reason`: `NO_RIDER_ASSIGNED`, `RIDER_LOCATION_UNKNOWN`, `RIDER_LOCATION_STALE`, `ORDER_FINISHED` |
+
+A comment line is sent every 15 seconds to keep the connection open. The stream ends when the order finishes or the token expires.
+
 ### Supporting endpoints added so far
 
 | Endpoint | Role | Notes |
@@ -145,7 +158,7 @@ Actor limits: each count is 0 to 1000 and `rider_capacity` is 1 to 100. Each eva
 | Unknown resource; actors hook while disabled | 404 |
 | Illegal transition; unpaid acceptance; offer expired, used or lost | 409 |
 | Idempotency key reused with a different body; webhook amount mismatch | 422 |
-| Rate limit, if added | 429 |
+| More than 10 open tracking streams for one order; rate limit, if added | 429 |
 | Redis or the database is unreachable | 503 |
 
 The webhook answers `{ "result": "PROCESSED" }`, `DUPLICATE` or `IGNORED`. A signed event for an unknown order returns 404.

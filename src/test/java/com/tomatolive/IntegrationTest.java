@@ -13,6 +13,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
@@ -24,7 +25,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.rabbitmq.RabbitMQContainer;
 
 /** Base for tests that run the whole application against a real PostgreSQL, Redis and RabbitMQ shared by the test run. */
-@SpringBootTest
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 public abstract class IntegrationTest {
@@ -44,6 +45,9 @@ public abstract class IntegrationTest {
 
     @Autowired
     protected MockMvc mvc;
+    /** For tests that need a real connection. */
+    @LocalServerPort
+    protected int port;
 
     /** A placed, unpaid order and the actors JSON it was made with. */
     protected record PlacedOrder(String id, java.math.BigDecimal total, String actors) {

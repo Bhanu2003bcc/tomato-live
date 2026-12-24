@@ -8,6 +8,7 @@ import org.springframework.dao.QueryTimeoutException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -18,6 +19,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 /**
  * Turns every exception into {@link ErrorResponse}. The parent class recognises Spring's own
  * exceptions (bad JSON, unknown path, wrong method) and sends them to handleExceptionInternal.
+ * Errors are always JSON, even for a client that asked only for an event stream.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
@@ -26,21 +28,21 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     ResponseEntity<ErrorResponse> handleApiException(ApiException ex) {
-        return ResponseEntity.status(ex.code().status()).body(ErrorResponse.of(ex.code(), ex.getMessage()));
+        return ResponseEntity.status(ex.code().status()).contentType(MediaType.APPLICATION_JSON).body(ErrorResponse.of(ex.code(), ex.getMessage()));
     }
 
     /** Redis or PostgreSQL is unreachable or too slow: worth retrying, unlike a bug. */
     @ExceptionHandler({DataAccessResourceFailureException.class, QueryTimeoutException.class})
     ResponseEntity<ErrorResponse> handleUnavailable(Exception ex) {
         log.error("A data store is unavailable: {}", ex.toString());
-        return ResponseEntity.status(ErrorCode.SERVICE_UNAVAILABLE.status())
+        return ResponseEntity.status(ErrorCode.SERVICE_UNAVAILABLE.status()).contentType(MediaType.APPLICATION_JSON)
                 .body(ErrorResponse.of(ErrorCode.SERVICE_UNAVAILABLE, "Temporarily unavailable, please retry"));
     }
 
     @ExceptionHandler(Exception.class)
     ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {
         log.error("Unhandled exception", ex);
-        return ResponseEntity.internalServerError()
+        return ResponseEntity.internalServerError().contentType(MediaType.APPLICATION_JSON)
                 .body(ErrorResponse.of(ErrorCode.INTERNAL_ERROR, "Something went wrong"));
     }
 
@@ -50,7 +52,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         List<ErrorResponse.FieldProblem> details = ex.getBindingResult().getFieldErrors().stream()
                 .map(e -> new ErrorResponse.FieldProblem(e.getField(), e.getDefaultMessage()))
                 .toList();
-        return ResponseEntity.badRequest()
+        return ResponseEntity.badRequest().contentType(MediaType.APPLICATION_JSON)
                 .body(ErrorResponse.of(ErrorCode.INVALID_REQUEST, "Request validation failed", details));
     }
 
@@ -66,7 +68,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             case 404 -> "Resource not found";
             default -> known == null ? "Request failed" : known.getReasonPhrase();
         };
-        return ResponseEntity.status(status).headers(headers)
+        return ResponseEntity.status(status).headers(headers).contentType(MediaType.APPLICATION_JSON)
                 .body(ErrorResponse.of(ErrorCode.fromStatus(status), message));
     }
 }
