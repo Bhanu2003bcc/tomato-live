@@ -15,6 +15,13 @@ spring:
       hibernate.jdbc.batch_size: 50
   jackson:
     property-naming-strategy: SNAKE_CASE
+    deserialization:
+      # Refuse a quantity of 1.5 instead of silently using 1.
+      accept-float-as-int: false
+    datatype:
+      enum:
+        # Refuse {"status": 4}, which would otherwise mean the fifth enum value.
+        fail-on-numbers-for-enums: true
 
 server:
   shutdown: graceful

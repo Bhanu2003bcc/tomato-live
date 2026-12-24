@@ -1,6 +1,6 @@
 # Tomato Live: Implementation Roadmap
 
-**Status:** Phases 0 and 1 complete. Next: Phase 2. The separate design documents (Prompts 03 to 06) were skipped when the owner asked to start building; design choices are recorded in the technical decisions instead.
+**Status:** Phases 0 to 2 complete. Next: Phase 3. The separate design documents (Prompts 03 to 06) were skipped when the owner asked to start building; design choices are recorded in the technical decisions instead.
 
 Each numbered task is meant to be built, tested and reviewed alone. A phase is complete only when its exit check passes in an automated test.
 

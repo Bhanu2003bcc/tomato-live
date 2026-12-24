@@ -1,6 +1,6 @@
 # Tomato Live: API Contract Checklist
 
-**Status:** `/docs` and the actors hook pass automated tests. The rest is not implemented. All ten mandatory endpoints are accounted for.
+**Status:** `/docs`, the actors hook and the three order endpoints pass automated tests. The rest is not implemented. All ten mandatory endpoints are accounted for.
 
 The most important distinction in this document:
 
@@ -11,12 +11,12 @@ The most important distinction in this document:
 
 | # | Endpoint | Role | Success (proposed) | Phase | Done |
 |---|---|---|---|---|---|
-| 1 | `POST /api/orders` | Customer | 201 | 2 | ☐ |
-| 2 | `POST /api/orders/{id}/status` | Depends on transition | 200 | 2 | ☐ |
+| 1 | `POST /api/orders` | Customer | 201 | 2 | ☑ |
+| 2 | `POST /api/orders/{id}/status` | Depends on transition | 200 | 2 | ☑ |
 | 3 | `POST /api/riders/{id}/location` | That rider | 200 | 4 | ☐ |
 | 4 | `POST /api/riders/{id}/offers/{offerId}/accept` | That rider | 200 | 5 | ☐ |
 | 5 | `GET /api/riders/{id}/offers` | That rider | 200 | 5 | ☐ |
-| 6 | `GET /api/orders/{id}` | Owner, restaurant, assigned rider, admin | 200 | 2 | ☐ |
+| 6 | `GET /api/orders/{id}` | Owner, restaurant, assigned rider, admin | 200 | 2 | ☑ |
 | 7 | `GET /api/orders/{id}/track` | Owner, admin | 200, `text/event-stream` | 6 | ☐ |
 | 8 | `POST /api/payments/webhook` | No JWT; signature instead | 200 | 3 | ☐ |
 | 9 | `POST /api/support/ask` | Customer | 200 | 7 | ☐ |
@@ -26,9 +26,9 @@ The most important distinction in this document:
 ## 2. Fixed contracts
 
 ### Orders
-- ☐ `POST /api/orders` supports the `Idempotency-Key` header.
-- ☐ Order JSON includes `id`, `status` and `total`.
-- ☐ Status values: `PLACED`, `ACCEPTED`, `READY`, `PICKED_UP`, `DELIVERED`, `CANCELLED`.
+- ☑ `POST /api/orders` supports the `Idempotency-Key` header.
+- ☑ Order JSON includes `id`, `status` and `total`.
+- ☑ Status values: `PLACED`, `ACCEPTED`, `READY`, `PICKED_UP`, `DELIVERED`, `CANCELLED`.
 
 ### Evaluation actors: `POST /api/eval/actors`
 
@@ -84,7 +84,7 @@ Header: `X-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<raw bod
 - ☐ Offers expire after 30 seconds.
 - ☐ Riders silent for 60 seconds are offline.
 - ☐ Dispatch runs after, not inside, the `READY` request.
-- ☐ `ACCEPTED` is refused before payment succeeds.
+- ☑ `ACCEPTED` is refused before payment succeeds.
 
 ## 3. Gaps in the contract
 

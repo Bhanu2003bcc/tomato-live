@@ -93,6 +93,13 @@ The twelve questions Prompt 02 asks to be investigated, plus two found during an
 - Tokens last 12 hours (`JWT_TTL`). Disabling an account blocks login but does not cancel tokens already issued.
 - `near` is used to place restaurants. Riders get a starting position in Phase 4, when location storage exists.
 
+### Notes from Phase 2
+
+- The proposed order body (D-06) is in use but unconfirmed. It is defined only in `OrderDtos.CreateOrderRequest`.
+- An idempotency key matches on the meaning of the order (restaurant, item quantities, location), not on JSON formatting.
+- A replay returns the order as it is now, so its status may have moved on.
+- `PendingModulesConfig` stands in for payments and dispatch by always refusing. Phases 3 and 5 remove it.
+
 ## 5. Risks
 
 | Risk | Likelihood | Effect | Response |
