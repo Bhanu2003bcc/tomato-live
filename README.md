@@ -1,6 +1,6 @@
 # Tomato Live
 
-Backend for food ordering, asynchronous rider dispatch and live tracking. Java 21, Spring Boot 4.1, PostgreSQL.
+Backend for food ordering, asynchronous rider dispatch and live tracking. Java 21, Spring Boot 4.1, PostgreSQL, Redis.
 
 **Progress:** see the [roadmap](docs/IMPLEMENTATION_ROADMAP.md). Requirements and decisions are in [docs/](docs/).
 
@@ -27,4 +27,4 @@ To pay for an order locally, call `POST /api/payments/mock/{orderId}` with `{"su
 ./mvnw verify
 ```
 
-Tests start their own PostgreSQL in Docker; Compose does not need to be running.
+Tests start their own PostgreSQL and Redis in Docker; Compose does not need to be running.

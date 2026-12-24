@@ -3,6 +3,8 @@ package com.tomatolive.common.error;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.dao.QueryTimeoutException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -25,6 +27,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ApiException.class)
     ResponseEntity<ErrorResponse> handleApiException(ApiException ex) {
         return ResponseEntity.status(ex.code().status()).body(ErrorResponse.of(ex.code(), ex.getMessage()));
+    }
+
+    /** Redis or PostgreSQL is unreachable or too slow: worth retrying, unlike a bug. */
+    @ExceptionHandler({DataAccessResourceFailureException.class, QueryTimeoutException.class})
+    ResponseEntity<ErrorResponse> handleUnavailable(Exception ex) {
+        log.error("A data store is unavailable: {}", ex.toString());
+        return ResponseEntity.status(ErrorCode.SERVICE_UNAVAILABLE.status())
+                .body(ErrorResponse.of(ErrorCode.SERVICE_UNAVAILABLE, "Temporarily unavailable, please retry"));
     }
 
     @ExceptionHandler(Exception.class)

@@ -91,7 +91,7 @@ The twelve questions Prompt 02 asks to be investigated, plus two found during an
 
 - A restaurant or rider has the same ID as its user account, so the token's subject is the ID used in URLs.
 - Tokens last 12 hours (`JWT_TTL`). Disabling an account blocks login but does not cancel tokens already issued.
-- `near` is used to place restaurants. Riders get a starting position in Phase 4, when location storage exists.
+- `near` is used to place restaurants and riders, each within about 1 km.
 
 ### Notes from Phase 2
 
@@ -106,6 +106,14 @@ The twelve questions Prompt 02 asks to be investigated, plus two found during an
 - A refused event (wrong amount, unknown order) does not use up its event ID, so a corrected delivery can succeed.
 - Paying a cancelled order records the payment and then a refund. The refund is a record only, because the provider is a mock.
 - Webhook bodies are limited to 64 KB.
+
+### Notes from Phase 4
+
+- Riders made by the actors hook start online, as if each had just sent one ping. Without further pings they go offline after 60 seconds.
+- Latitude is limited to 85 degrees either way, because Redis GEO cannot index beyond that.
+- An offline rider's last position is kept for 10 minutes so tracking can show it as stale.
+- If Redis is down, location pings return 503 and ordering continues to work.
+- Measured on the development laptop on 2026-12-24, with client and server on the same machine: 1,000 riders at 200 pings per second for 10 seconds, no errors, p95 4 ms. This is not a production figure.
 
 ## 5. Risks
 

@@ -1,6 +1,6 @@
 # Tomato Live: API Contract Checklist
 
-**Status:** `/docs`, the actors hook, the three order endpoints and the payment webhook pass automated tests. The rest is not implemented. All ten mandatory endpoints are accounted for.
+**Status:** `/docs`, the actors hook, the three order endpoints, the payment webhook and rider location pass automated tests. The rest is not implemented. All ten mandatory endpoints are accounted for.
 
 The most important distinction in this document:
 
@@ -13,7 +13,7 @@ The most important distinction in this document:
 |---|---|---|---|---|---|
 | 1 | `POST /api/orders` | Customer | 201 | 2 | ☑ |
 | 2 | `POST /api/orders/{id}/status` | Depends on transition | 200 | 2 | ☑ |
-| 3 | `POST /api/riders/{id}/location` | That rider | 200 | 4 | ☐ |
+| 3 | `POST /api/riders/{id}/location` | That rider | 200 | 4 | ☑ |
 | 4 | `POST /api/riders/{id}/offers/{offerId}/accept` | That rider | 200 | 5 | ☐ |
 | 5 | `GET /api/riders/{id}/offers` | That rider | 200 | 5 | ☐ |
 | 6 | `GET /api/orders/{id}` | Owner, restaurant, assigned rider, admin | 200 | 2 | ☑ |
@@ -82,7 +82,7 @@ Header: `X-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, "<t>.<raw bod
 
 ### Behaviour visible through the API
 - ☐ Offers expire after 30 seconds.
-- ☐ Riders silent for 60 seconds are offline.
+- ☑ Riders silent for 60 seconds are offline.
 - ☐ Dispatch runs after, not inside, the `READY` request.
 - ☑ `ACCEPTED` is refused before payment succeeds.
 
@@ -145,6 +145,7 @@ Actor limits: each count is 0 to 1000 and `rider_capacity` is 1 to 100. Each eva
 | Illegal transition; unpaid acceptance; offer expired, used or lost | 409 |
 | Idempotency key reused with a different body; webhook amount mismatch | 422 |
 | Rate limit, if added | 429 |
+| Redis or the database is unreachable | 503 |
 
 The webhook answers `{ "result": "PROCESSED" }`, `DUPLICATE` or `IGNORED`. A signed event for an unknown order returns 404.
 

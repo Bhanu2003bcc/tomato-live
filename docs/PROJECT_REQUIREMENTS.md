@@ -210,7 +210,7 @@ Every other pair is illegal, including skipping a step, going backwards, and lea
 |---|---|---|---|
 | M1 API and auth (10) | FR-01, 02, 03, 24; SEC-01 | 0, 1 | Built and tested; validation and docs grow with each phase |
 | M2 State machine, idempotency (15) | FR-04 to 08 | 2 | Built and tested. Still to come: rider steps and capacity release (Phase 5) |
-| M3 Location store (10) | FR-09, 10; PERF-03 | 4 | Not started |
+| M3 Location store (10) | FR-09, 10; PERF-03 | 4 | Built and tested |
 | M4 Dispatch concurrency (20) | FR-11 to 15; DATA-01 to 05, 08; INT-01 | 5 | Not started |
 | M5 Tracking and ETA (15) | FR-16, 17; SEC-04; PERF-04 | 6 | Not started |
 | M6 Payment webhook (10) | FR-18 to 20; DATA-06; SEC-02, 03 | 3 | Built and tested |

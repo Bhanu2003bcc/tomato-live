@@ -13,6 +13,15 @@ spring:
       ddl-auto: validate
     properties:
       hibernate.jdbc.batch_size: 50
+  data:
+    redis:
+      # No defaults: guessing localhost:6379 could write into an unrelated Redis on the machine.
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
+      connect-timeout: 1s
+      timeout: 2s
+      repositories:
+        enabled: false
   jackson:
     property-naming-strategy: SNAKE_CASE
     deserialization:
