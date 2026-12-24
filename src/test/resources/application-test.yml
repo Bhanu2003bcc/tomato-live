@@ -1,3 +1,7 @@
+# Tests do not read .env. Testcontainers supplies the real addresses; these only satisfy the placeholders.
+REDIS_HOST: unused
+REDIS_PORT: 1
+
 tomato:
   jwt:
     secret: test-only-secret-that-is-at-least-32-bytes

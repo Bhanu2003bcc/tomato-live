@@ -98,6 +98,8 @@
                     <forkCount>2</forkCount>
                     <reuseForks>true</reuseForks>
                     <argLine>-Xmx384m</argLine>
+                    <!-- Not the project folder, so tests can never read a developer's .env. -->
+                    <workingDirectory>${project.build.directory}</workingDirectory>
                 </configuration>
             </plugin>
         </plugins>
