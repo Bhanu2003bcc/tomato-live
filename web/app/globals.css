@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-extra), var(--font-main), system-ui, sans-serif;
+
+  --color-canvas: #f4f7f5;
+  --color-surface: #ffffff;
+  --color-ink: #14211b;
+  --color-muted: #52605a;
+  --color-line: #d8e0db;
+  --color-edge: #7d8b84;
+
+  --color-tomato: #c22f19;
+  --color-tomato-deep: #9c2412;
+  --color-tomato-soft: #fdeeea;
+  --color-leaf: #17693d;
+  --color-leaf-soft: #e3f3e9;
+  --color-amber: #7f4d00;
+  --color-amber-soft: #fcf0d8;
+
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+
+  --animate-beat: beat 1.8s ease-in-out infinite;
+  @keyframes beat {
+    50% { opacity: 0.35; }
+  }
+}
+
+@layer base {
+  html { color-scheme: light; }
+  body { @apply bg-canvas text-ink antialiased; }
+  h1 { @apply text-2xl font-bold tracking-tight text-balance sm:text-3xl; }
+  h2 { @apply text-lg font-semibold; }
+  button:not(:disabled), summary, label:has(input[type="radio"]) { cursor: pointer; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-ink; }
+}
+
+@layer components {
+  .button {
+    @apply inline-flex min-h-11 items-center justify-center rounded-control border border-transparent bg-tomato px-4 font-semibold text-white transition-colors duration-150 hover:bg-tomato-deep active:translate-y-px disabled:pointer-events-none disabled:opacity-55;
+  }
+  .button-quiet {
+    @apply border-line bg-surface text-ink hover:border-edge hover:bg-canvas;
+  }
+  .input {
+    @apply min-h-11 w-full rounded-control border border-edge bg-surface px-3 text-base placeholder:text-muted;
+  }
+  .card {
+    @apply rounded-card border border-line bg-surface p-4 sm:p-5;
+  }
+  .link {
+    @apply font-semibold text-tomato underline decoration-1 underline-offset-4 hover:text-tomato-deep hover:decoration-2;
+  }
+  .number { @apply tabular-nums; }
+
+  /* Names on the map. Leaflet draws these elements itself. */
+  .pin { @apply flex! w-auto! -translate-x-1/2 -translate-y-full flex-col items-center; }
+  .pin span { @apply max-w-40 truncate rounded-control bg-ink px-2 py-1 font-sans text-xs font-semibold whitespace-nowrap text-white; }
+  .pin::after { content: ""; @apply size-2 -translate-y-1 rotate-45 bg-ink; }
+  .pin-rider span, .pin-rider::after { @apply bg-tomato; }
+  .leaflet-container { @apply rounded-card font-sans; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}
