@@ -3,7 +3,9 @@
 import Link from "next/link";
 import useSWRInfinite from "swr/infinite";
 import { dayAndTime, money } from "@/lib/format";
+import { coverOf } from "@/lib/photos";
 import type { OrderPage, OrderStatus } from "@/lib/types";
+import { FoodPhoto } from "./food-photo";
 import { dishes } from "./order-summary";
 import { Empty, LoadError, Loading } from "./states";
 import { StatusBadge } from "./status-strip";
@@ -36,6 +38,7 @@ export function OrderList({ empty, statuses, linkTo, by = "restaurant" }: Props)
         {orders.map((order) => {
           const entry = (
             <>
+              <FoodPhoto small src={coverOf(order.id, order.items.map((item) => item.name))} className="size-14 shrink-0 rounded-control sm:h-18 sm:w-24" />
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold break-words group-hover:text-tomato">{by === "customer" ? order.customer_name : order.restaurant.name}</span>
                 <span className="block text-sm break-words text-muted">{dishes(order)}</span>

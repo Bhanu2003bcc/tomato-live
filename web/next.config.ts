@@ -15,6 +15,11 @@ const config: NextConfig = {
   reactStrictMode: true,
   headers: async () => [
     { source: "/:path*", headers: Object.entries(headers).map(([key, value]) => ({ key, value })) },
+    // Photos never change under the same name for long, so browsers may keep them for a month.
+    ...["/food/:path*", "/hero.webp", "/hero-small.webp"].map((source) => ({
+      source,
+      headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }],
+    })),
   ],
 };
 export default config;

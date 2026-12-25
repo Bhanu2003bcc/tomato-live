@@ -33,11 +33,11 @@ describe("where the guard runs", () => {
   const guarded = (path: string) => new RegExp(`^${config.matcher}$`).test(path);
 
   it("covers every page, whatever its address looks like", () => {
-    for (const page of ["/", "/orders/a.b", "/admin", "/apiary"]) expect(guarded(page)).toBe(true);
+    for (const page of ["/", "/orders/a.b", "/admin", "/apiary", "/foodie", "/credits"]) expect(guarded(page)).toBe(true);
   });
 
   it("leaves the API and built files alone", () => {
-    for (const file of ["/api/orders", "/_next/static/chunk.js", "/icon.svg"]) expect(guarded(file)).toBe(false);
+    for (const file of ["/api/orders", "/_next/static/chunk.js", "/icon.svg", "/food/pizza.webp", "/food/small/pizza.webp", "/hero.webp", "/hero-small.webp"]) expect(guarded(file)).toBe(false);
   });
 });
 

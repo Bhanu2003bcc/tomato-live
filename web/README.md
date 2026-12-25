@@ -6,7 +6,7 @@ How to start it is in the [main README](../README.md#the-web-app), how to put it
 
 | Role | Pages |
 |---|---|
-| Everyone | `/`, `/sign-in`, `/sign-up` |
+| Everyone | `/`, `/sign-in`, `/sign-up`, `/credits` |
 | Customer | `/restaurants`, `/restaurants/[id]`, `/orders`, `/orders/[id]` |
 | Restaurant | `/kitchen`, `/kitchen/menu`, `/kitchen/history` |
 | Rider | `/deliveries`, `/deliveries/history` |
@@ -33,6 +33,15 @@ flowchart LR
 | `components/` | Screens and their parts, each with its test next to it |
 | `lib/` | Session, forwarding, live tracking, formatting |
 | `e2e/` | Browser tests |
+| `public/food/` | Photos of dishes, 640 × 480. `small/` holds each one again at 320 × 240 |
+
+## Add a photo of a dish
+
+1. Use a photo whose licence allows it. Save it as `public/food/<name>.webp` (640 × 480, under 110 KB) and `public/food/small/<name>.webp` (320 × 240, under 25 KB).
+2. Add `<name>` and the words that dishes with this photo have in their name to `PHOTOS` in `lib/photos.ts`. A `~` before a word means: only if nothing else fits.
+3. Add title, author, licence and source to `lib/photo-credits.json`.
+
+`npm test` fails if one of these is missing.
 
 ## Test
 

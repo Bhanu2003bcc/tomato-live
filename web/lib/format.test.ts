@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { distance, duration, money } from "./format";
+import { distance, duration, money, price } from "./format";
 
 describe("format", () => {
+  it("leaves out needless paise on menus", () => {
+    expect(price(1300)).toBe("₹1,300");
+    expect(price(80.5)).toBe("₹80.50");
+  });
+
   it("writes money with two decimals and Indian grouping", () => {
     expect(money(300)).toBe("₹300.00");
     expect(money(123456.5)).toBe("₹1,23,456.50");

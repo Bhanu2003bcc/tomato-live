@@ -6,6 +6,7 @@
   --color-canvas: #f4f7f5;
   --color-surface: #ffffff;
   --color-ink: #14211b;
+  --color-night: #0d0d0e;
   --color-muted: #52605a;
   --color-line: #d8e0db;
   --color-edge: #7d8b84;
@@ -17,6 +18,8 @@
   --color-leaf-soft: #e3f3e9;
   --color-amber: #7f4d00;
   --color-amber-soft: #fcf0d8;
+
+  --shadow-soft: 0 1px 2px rgb(20 33 27 / 0.06), 0 6px 20px rgb(20 33 27 / 0.08);
 
   --radius-control: 0.5rem;
   --radius-card: 0.75rem;

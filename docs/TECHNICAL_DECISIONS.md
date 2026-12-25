@@ -164,6 +164,9 @@ The twelve questions Prompt 02 asks to be investigated, plus two found during an
 | Every page is written on request, with a content security policy that allows only scripts carrying that visit's secret | The strictest policy Next.js supports without an experimental feature | Pages cannot be cached. They hold no data, so writing one is cheap |
 | Lists ask again every 4 to 15 seconds; only the order page uses the live stream | The contract has a stream for one order, not for lists | Kitchens and riders see changes a few seconds late |
 | Wrong passwords are counted per email, not per address | All web app users share Vercel's addresses | Someone can lock an email out for 15 minutes. Tokens already given keep working |
+| Dishes get a photo by the words in their name (`web/lib/photos.ts`), from 181 photos kept in `web/public/food` | Every menu has photos at once, without uploads to store and check. No other website learns who looks at which dish | The photo is an example, and the page footer says so. A dish no word fits shows an empty plate |
+| Photos come from Wikimedia Commons and are named with author and licence on `/credits` | Their licences allow this use and ask for the credit | A new photo needs an entry in `web/lib/photo-credits.json`; a test checks that |
+| Each photo exists in two sizes, shown by a plain image element | `next/image` writes inline styles, which the security policy blocks | A new photo needs both files; a test checks that |
 | Prices are shown in rupees | The brief names no currency. Change it in one place, `web/lib/format.ts` | None |
 
 Next.js needs TypeScript below 6.1 because of its lint rules, so version 6.0 is used and not 7.

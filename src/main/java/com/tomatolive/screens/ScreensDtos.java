@@ -18,7 +18,10 @@ final class ScreensDtos {
     }
 
     record RestaurantEntry(UUID id, @Schema(example = "Spice Kitchen") String name, GeoPoint location,
-            @Schema(example = "850.0", description = "Null unless lat and lng were sent") Double distanceMeters) {
+            @Schema(example = "850.0", description = "Null unless lat and lng were sent") Double distanceMeters,
+            @Schema(example = "[\"Masala dosa\"]", description = "At most 12. Dishes that match `q` come first")
+            List<String> dishes,
+            @Schema(example = "150.00", description = "The lowest price on the menu") BigDecimal priceFrom) {
     }
 
     record OrdersResponse(List<OrderView> orders,

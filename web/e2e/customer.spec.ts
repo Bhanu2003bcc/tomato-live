@@ -56,6 +56,61 @@ test("a customer finds a restaurant, orders, pays and follows the delivery", asy
   await expect(page.getByRole("link", { name: kitchen.name })).toContainText("Delivered");
 });
 
+test("a customer finds restaurants by a dish, with photos, and comes back to the same search", async ({ browser }) => {
+  const kitchen = await join(browser, "RESTAURANT", "Kitchen", somewhere());
+  const dish = `Pizza ${crypto.randomUUID().slice(0, 8)}`;
+  await act(kitchen, `restaurants/${kitchen.id}/menu`, { name: dish, price: 240 });
+  const { page } = await join(browser, "CUSTOMER", "Asha", somewhere());
+
+  // A link from the start page carries the search along.
+  await page.goto(`/restaurants?q=${encodeURIComponent(dish)}`);
+  const card = page.getByRole("link", { name: "Kitchen" });
+  await expect(card).toContainText("From ₹150");
+  const photo = card.locator("img");
+  await expect(photo).toHaveAttribute("src", "/food/pizza.webp");
+  await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(640);
+
+  await card.click();
+  await expect(page.getByRole("region", { name: "Menu" }).getByText(dish)).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("searchbox")).toHaveValue(dish);
+
+  // The list to come back to is the last one looked at, not the first.
+  await page.getByRole("searchbox").fill("Paneer Wrap");
+  await expect(page).toHaveURL("/restaurants?q=Paneer+Wrap");
+  await page.getByRole("link", { name: "Kitchen" }).first().click();
+  await expect(page.getByRole("region", { name: "Menu" })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("searchbox")).toHaveValue("Paneer Wrap");
+  await page.getByRole("navigation").getByRole("link", { name: "Restaurants" }).click();
+  await expect(page.getByRole("searchbox")).toHaveValue("");
+  await page.getByRole("button", { name: "Burger" }).click();
+  await expect(page).toHaveURL("/restaurants?q=Burger");
+  await expect(page.getByRole("heading", { name: "Places for “Burger”" })).toBeVisible();
+});
+
+test("lists and menus keep their place while they load on a phone", async ({ browser }) => {
+  const kitchen = await join(browser, "RESTAURANT", "Saffron Courtyard Kitchen, Connaught Place", somewhere());
+  for (const name of ["Masala Dosa", "Pizza", "Dal Makhani", "Biryani"]) await act(kitchen, `restaurants/${kitchen.id}/menu`, { name, price: 90 });
+  const { page } = await join(browser, "CUSTOMER", "Asha", somewhere());
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route(/restaurants/, async (route) => {
+    if (route.request().resourceType() === "fetch") await new Promise((answer) => setTimeout(answer, route.request().url().endsWith("/menu") ? 400 : 800));
+    await route.continue();
+  });
+  for (const [path, ready] of [["/restaurants", /₹/], [`/restaurants/${kitchen.id}`, "Dal Makhani"]] as const) {
+    await page.goto(path);
+    await expect(page.getByText(ready).first()).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("Menu");
+    const moved = await page.evaluate(() => new Promise<number>((resolve) => {
+      new PerformanceObserver((list) => resolve(list.getEntries().reduce((sum, entry) => sum + (entry as PerformanceEntry & { value: number }).value, 0))).observe({ type: "layout-shift", buffered: true });
+      setTimeout(() => resolve(0), 500);
+    }));
+    // Google calls anything up to 0.1 good.
+    expect.soft(moved, path).toBeLessThan(0.05);
+  }
+});
+
 test("a customer can cancel until the restaurant accepts, and is asked first", async ({ browser }) => {
   const spot = somewhere();
   const kitchen = await join(browser, "RESTAURANT", "Kitchen", spot);

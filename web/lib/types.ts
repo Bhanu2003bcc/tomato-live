@@ -6,7 +6,12 @@ export const isFinished = (status: OrderStatus) => status === "DELIVERED" || sta
 export type PaymentStatus = "PENDING" | "SUCCEEDED" | "FAILED" | "REFUNDED";
 
 export type Restaurant = { id: string; name: string; location: Place };
-export type RestaurantEntry = Restaurant & { distance_meters: number | null };
+export type RestaurantEntry = Restaurant & {
+  distance_meters: number | null;
+  /** Some of the menu, first what was searched for. */
+  dishes?: string[];
+  price_from?: number;
+};
 export type Dish = { id: string; name: string; price: number };
 
 export type Order = {

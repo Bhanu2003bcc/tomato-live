@@ -1,8 +1,12 @@
 const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
+const shortRupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", trailingZeroDisplay: "stripIfInteger" });
 const clock = new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit" });
 const day = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 export const money = (amount: number) => rupees.format(amount);
+
+/** For menus: without paise when there are none. Sums keep them, so that columns line up. */
+export const price = (amount: number) => shortRupees.format(amount);
 
 export const time = (iso: string) => clock.format(new Date(iso));
 

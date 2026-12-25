@@ -21,6 +21,7 @@ test("public pages", async ({ page }) => {
   await check(page, "/", "How an order travels");
   await check(page, "/sign-in", "New here?");
   await check(page, "/sign-up?role=RESTAURANT", "Move the map until the pin is on your restaurant.");
+  await check(page, "/credits", "Photo credits");
   await check(page, "/nowhere", "This page does not exist");
 });
 

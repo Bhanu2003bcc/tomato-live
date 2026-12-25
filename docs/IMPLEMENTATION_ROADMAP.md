@@ -159,6 +159,7 @@ Depends on: 8. Lives in [`web/`](../web/README.md).
 | W4 | Restaurant and rider |
 | W5 | Admin panel |
 | W6 | Limit on wrong passwords, browser tests in CI, Vercel guide |
+| W7 | Food photos, categories, search by dish |
 
 **Exit check:** browser tests for every role pass against the real server. Open: the same flow on Vercel, once deployed.
 

@@ -42,8 +42,8 @@ class ScreensController {
 
     @GetMapping("/api/restaurants")
     @Tag(name = "Restaurants")
-    @Operation(summary = "Find restaurants that have a menu (any signed-in user)",
-            description = "At most 50: the nearest first when `lat` and `lng` are sent, otherwise by name.")
+    @Operation(summary = "Find restaurants by their name or a dish (any signed-in user)",
+            description = "At most 50 that have a menu: the nearest first when `lat` and `lng` are sent, otherwise by name.")
     RestaurantsResponse restaurants(@RequestParam(defaultValue = "") @Size(max = 100) String q,
             @RequestParam(required = false) @DecimalMin("-85") @DecimalMax("85") Double lat,
             @RequestParam(required = false) @DecimalMin("-180") @DecimalMax("180") Double lng) {

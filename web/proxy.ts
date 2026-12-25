@@ -43,4 +43,4 @@ function contentSecurityPolicy(nonce: string) {
 }
 
 // Every page. The API checks sessions itself, and the rest are plain files.
-export const config = { matcher: "/((?!api/|_next/|icon.svg|robots.txt).*)" };
+export const config = { matcher: "/((?!api/|_next/|food/|hero.webp|hero-small.webp|icon.svg|robots.txt).*)" };

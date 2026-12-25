@@ -28,6 +28,7 @@ import tools.jackson.databind.json.JsonMapper;
 class ScreensStore {
 
     private static final int MAX_RESTAURANTS = 50;
+    private static final int MAX_DISHES = 12;
 
     private static final String ORDER = """
             SELECT o.id, o.status, o.total, o.delivery_lat, o.delivery_lng, o.created_at, o.restaurant_id,
@@ -96,21 +97,33 @@ class ScreensStore {
     }
 
     /** Restaurants with a menu: the nearest first if a place is given, otherwise by name. */
-    List<RestaurantEntry> restaurants(String name, GeoPoint near) {
+    List<RestaurantEntry> restaurants(String text, GeoPoint near) {
         String order = near == null ? "u.name, r.id" : """
                 power(r.lat - :lat, 2) + power((r.lng - :lng) * cos(radians(CAST(:lat AS double precision))), 2), r.id""";
         var query = jdbc.sql("""
-                SELECT r.id, u.name, r.lat, r.lng FROM restaurants r JOIN users u ON u.id = r.id
-                WHERE u.status = 'ACTIVE' AND NOT u.is_evaluation AND position(lower(:name) IN lower(u.name)) > 0
-                    AND EXISTS (SELECT 1 FROM menu_items m WHERE m.restaurant_id = r.id AND m.removed_at IS NULL)
-                ORDER BY\s""" + order + " LIMIT :limit").param("name", name).param("limit", MAX_RESTAURANTS);
+                SELECT found.*, menu.* FROM (
+                    SELECT r.id, u.name, r.lat, r.lng, row_number() OVER (ORDER BY\s""" + order + """
+                ) AS place
+                    FROM restaurants r JOIN users u ON u.id = r.id
+                    WHERE u.status = 'ACTIVE' AND NOT u.is_evaluation AND EXISTS (
+                        SELECT 1 FROM menu_items m WHERE m.restaurant_id = r.id AND m.removed_at IS NULL
+                            AND (position(lower(:text) IN lower(u.name)) > 0
+                                OR position(lower(:text) IN lower(m.name)) > 0))
+                    ORDER BY place LIMIT :limit) found
+                CROSS JOIN LATERAL (
+                    SELECT (array_agg(m.name ORDER BY position(lower(:text) IN lower(m.name)) = 0, m.name, m.id))
+                        [1 : :dishes] AS dishes, min(m.price) AS price_from
+                    FROM menu_items m WHERE m.restaurant_id = found.id AND m.removed_at IS NULL) menu
+                ORDER BY found.place
+                """).param("text", text).param("limit", MAX_RESTAURANTS).param("dishes", MAX_DISHES);
         if (near != null) {
             query = query.param("lat", near.lat()).param("lng", near.lng());
         }
         return query.query((row, n) -> {
             GeoPoint location = point(row, "lat", "lng");
             return new RestaurantEntry(row.getObject("id", UUID.class), row.getString("name"), location,
-                    near == null ? null : Distances.meters(near, location));
+                    near == null ? null : Distances.meters(near, location),
+                    List.of((String[]) row.getArray("dishes").getArray()), row.getBigDecimal("price_from"));
         }).list();
     }
 

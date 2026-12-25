@@ -92,6 +92,32 @@ class ScreensTest extends IntegrationTest {
     }
 
     @Test
+    void restaurantsAreFoundByDishAndShowTheMatchingDishesFirst() throws Exception {
+        String dish = "Dosa " + UUID.randomUUID();
+        for (String item : List.of("{\"name\":\"Apple Pie\",\"price\":40}", "{\"name\":\"" + dish + "\",\"price\":120}")) {
+            as(restaurant, post("/api/restaurants/" + restaurant.id() + "/menu"), item).andExpect(status().isCreated());
+        }
+        as(customer, get("/api/restaurants").param("q", dish.toUpperCase())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.restaurants[*].name", contains(restaurant.name())))
+                .andExpect(jsonPath("$.restaurants[0].dishes", contains(dish, "Apple Pie", "Soup")))
+                .andExpect(jsonPath("$.restaurants[0].price_from").value(40.0));
+        as(customer, get("/api/restaurants").param("q", restaurant.name()))
+                .andExpect(jsonPath("$.restaurants[0].dishes", contains("Apple Pie", dish, "Soup")));
+    }
+
+    @Test
+    void removedDishesAreNeitherFoundNorShown() throws Exception {
+        String dish = "Pizza " + UUID.randomUUID();
+        String id = JsonPath.read(body(as(restaurant, post("/api/restaurants/" + restaurant.id() + "/menu"),
+                "{\"name\":\"" + dish + "\",\"price\":10}")), "$.id");
+        as(restaurant, delete("/api/restaurants/" + restaurant.id() + "/menu/" + id)).andExpect(status().isNoContent());
+        as(customer, get("/api/restaurants").param("q", dish)).andExpect(jsonPath("$.restaurants").isEmpty());
+        as(customer, get("/api/restaurants").param("q", restaurant.name()))
+                .andExpect(jsonPath("$.restaurants[0].dishes", contains("Soup")))
+                .andExpect(jsonPath("$.restaurants[0].price_from").value(80.5));
+    }
+
+    @Test
     void searchTreatsWildcardsAsPlainText() throws Exception {
         as(customer, get("/api/restaurants").param("q", "%")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.restaurants").isEmpty());
