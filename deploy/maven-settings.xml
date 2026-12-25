@@ -1,0 +1,26 @@
+<!-- Only for the Docker build, for when Maven Central answers "429 Too Many Requests": takes libraries from Google's
+     mirror of it. Maven Central still serves what the mirror lacks. -->
+<settings>
+  <profiles>
+    <profile>
+      <id>mirror</id>
+      <repositories>
+        <repository>
+          <id>google-mirror</id>
+          <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+          <releases><checksumPolicy>fail</checksumPolicy></releases>
+          <snapshots><enabled>false</enabled></snapshots>
+        </repository>
+      </repositories>
+      <pluginRepositories>
+        <pluginRepository>
+          <id>google-mirror</id>
+          <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+          <releases><checksumPolicy>fail</checksumPolicy></releases>
+          <snapshots><enabled>false</enabled></snapshots>
+        </pluginRepository>
+      </pluginRepositories>
+    </profile>
+  </profiles>
+  <activeProfiles><activeProfile>mirror</activeProfile></activeProfiles>
+</settings>

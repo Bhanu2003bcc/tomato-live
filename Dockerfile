@@ -1,12 +1,13 @@
-FROM eclipse-temurin:21-jdk-alpine AS build
+# Comes with Maven, so the build does not have to download it.
+FROM maven:3.9.16-eclipse-temurin-21-alpine AS build
 WORKDIR /build
-COPY .mvn/ .mvn/
-COPY mvnw pom.xml ./
+COPY deploy/maven-settings.xml pom.xml ./
 # Separate step, so libraries are downloaded again only when pom.xml changes.
-RUN ./mvnw -B -ntp -q dependency:go-offline
+# Maven Central sometimes refuses shared builders such as Render's. Then the rest comes from a slower mirror.
+RUN mvn -B -ntp -q dependency:go-offline || mvn -s maven-settings.xml -B -ntp -q dependency:go-offline
 COPY src/main/ src/main/
 # Tests need Docker, so CI runs them instead of this build.
-RUN ./mvnw -B -ntp -q -DskipTests package \
+RUN mvn -s maven-settings.xml -B -ntp -q -DskipTests package \
     && java -Djarmode=tools -jar target/tomato-live-*.jar extract --layers --destination layers \
     && mv layers/application/tomato-live-*.jar layers/application/app.jar
 

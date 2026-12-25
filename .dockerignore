@@ -1,7 +1,6 @@
 # Only what the build needs. Listing the exceptions keeps .env and other secrets out of every image.
 *
-!.mvn/
-!mvnw
 !pom.xml
 !src/main/
+!deploy/maven-settings.xml
 !deploy/supabase-ca.crt
