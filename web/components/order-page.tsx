@@ -1,14 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
 import useSWR from "swr";
 import { api, ApiError, useAction } from "@/lib/api";
 import { duration, money, time } from "@/lib/format";
 import { type Tracking, useTracking } from "@/lib/tracking";
 import { isFinished, type Order } from "@/lib/types";
 import { ConfirmButton } from "./confirm-button";
-import { type Pin, PlacesMap } from "./map";
+import { LiveMap } from "./live-map";
 import { ErrorNotice } from "./notice";
 import { OrderSummary } from "./order-summary";
 import { LoadError, Loading } from "./states";
@@ -54,7 +53,7 @@ export function OrderPage({ id }: { id: string }) {
             <StatusStrip status={order.status} />
             {order.status === "PLACED" && !isPaid(order) && <Payment order={order} onPaid={mutate} />}
           </section>
-          {active && isPaid(order) && <LiveMap order={order} tracking={tracking} />}
+          {active && isPaid(order) && <LiveMap order={order} tracking={tracking} home="You" />}
         </div>
         <div className="grid gap-5">
           <OrderSummary order={order} />
@@ -87,16 +86,6 @@ function Arrival({ tracking: { eta, location, live } }: { tracking: Tracking }) 
       {!live && <p className="mt-1 text-sm text-muted">Connecting to live updates…</p>}
     </>
   );
-}
-
-function LiveMap({ order, tracking: { location } }: { order: Order; tracking: Tracking }) {
-  const { restaurant, delivery_location, rider_name } = order;
-  const pins = useMemo(() => {
-    const places: Pin[] = [{ place: restaurant.location, name: restaurant.name }, { place: delivery_location, name: "You" }];
-    if (location) places.push({ place: location, name: rider_name ?? "Rider", rider: true });
-    return places;
-  }, [restaurant, delivery_location, rider_name, location]);
-  return <PlacesMap pins={pins} label="Map of the restaurant, your place and the rider" />;
 }
 
 function Payment({ order, onPaid }: { order: Order; onPaid: () => Promise<Order | undefined> }) {

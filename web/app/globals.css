@@ -53,6 +53,12 @@
     @apply font-semibold text-tomato underline decoration-1 underline-offset-4 hover:text-tomato-deep hover:decoration-2;
   }
   .number { @apply tabular-nums; }
+  .table { @apply w-full border-collapse text-left; }
+  .table th, .table td { @apply py-3 pr-4 align-middle last:pr-0; }
+  .table .number { @apply whitespace-nowrap; }
+  .table thead th { @apply text-sm font-medium text-muted; }
+  .table tbody tr { @apply border-t border-line; }
+  .table tbody th { @apply font-semibold; }
 
   /* Names on the map. Leaflet draws these elements itself. */
   .pin { @apply flex! h-auto! w-auto! -translate-x-1/2 -translate-y-full flex-col items-center; }

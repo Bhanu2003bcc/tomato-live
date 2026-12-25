@@ -48,3 +48,12 @@ export async function act(person: Person, path: string, data: object = {}) {
   const answer = await person.request.post(`/api/${path}`, { data, headers });
   expect(answer.ok(), `${path}: ${answer.status()} ${await answer.text()}`).toBe(true);
 }
+
+/** The admin account comes from the backend's settings ADMIN_EMAIL and ADMIN_PASSWORD. */
+export async function signInAsAdmin(page: Page) {
+  await page.goto("/sign-in");
+  await page.getByLabel("Email").fill(process.env.ADMIN_EMAIL ?? "admin@example.com");
+  await page.getByLabel("Password", { exact: true }).fill(process.env.ADMIN_PASSWORD ?? "admin-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL("/admin");
+}
