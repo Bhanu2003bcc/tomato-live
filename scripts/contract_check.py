@@ -145,6 +145,7 @@ class ContractCheck:
         self.results = Results()
         self.check = self.results.check
         self.done = threading.Event()
+        self.moved = {}
 
     def place(self, north):
         """A point the given number of degrees north of the restaurants. 0.001 is about 111 m."""
@@ -311,6 +312,7 @@ class ContractCheck:
                    eventually(lambda: not self.riders_offered(order), 3))
 
         place = self.place(0.003)
+        self.moved[rider["id"]] = place
         sent = time.time()
         status, _ = self.ping(rider, place)
         moved = live.wait("location", lambda data: abs(data["lat"] - place["lat"]) < 0.0001)
@@ -369,7 +371,7 @@ class ContractCheck:
     def keep_riders_online(self):
         while not self.done.wait(5):
             for rider in self.riders:
-                self.ping(rider)
+                self.ping(rider, self.moved.get(rider["id"]))
 
     def run(self):
         started = time.time()

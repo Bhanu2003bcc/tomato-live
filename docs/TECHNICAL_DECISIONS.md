@@ -37,7 +37,7 @@ Decisions marked **Needs you** depend on information or preferences only the pro
 - **Impact:** The application, PostgreSQL, Redis and RabbitMQ must all run, and SSE needs a host that does not buffer or cut long connections. Small free plans may not suffice.
 - **Recommended:** One small virtual machine running Docker Compose behind HTTPS.
 - **Alternative:** A platform host with managed services.
-- **Outcome:** The alternative, chosen by the owner: Render for the application, RabbitMQ and Redis, and Supabase for PostgreSQL. See the [deployment guide](deployment/DEPLOYMENT.md).
+- **Outcome:** The alternative, chosen by the owner: Render for the application and Redis, Supabase for PostgreSQL, and only free plans. Render has none for RabbitMQ, so that runs at CloudAMQP. See the [deployment guide](deployment/DEPLOYMENT.md).
 
 ### D-06 Create-order body and prices (Needs you)
 - **Question:** What does the evaluator send to `POST /api/orders`, and where do prices come from?
@@ -149,9 +149,11 @@ The twelve questions Prompt 02 asks to be investigated, plus two found during an
 - On Supabase the tables are in the schema `tomato`, because Supabase gives its public web API full rights to new tables in `public`. Checked on the real project: the API's roles cannot enter our schema.
 - On half a CPU, Java's optimizing compiler does more harm than good. Leaving it out cut the start from 35 to 17 seconds, peak memory from 487 to 391 MB, and the slowest 5% of orders just after a start from 1.9 to 0.11 seconds.
 - Asking for open offers no longer opens a transaction. It is the most frequent request, and the commit doubled its trips to the database.
-- RabbitMQ has no disk on Render. In a test it was wiped while five orders were waiting; all five were offered to riders one second after it returned.
+- RabbitMQ may lose its data. In a test it was wiped while five orders were waiting; all five were offered to riders one second after it returned.
 - Tests and Compose now use PostgreSQL 17 and RabbitMQ 4.4, as in production. RabbitMQ 3 no longer gets free updates. Local data of the older versions is still in the volumes `postgres-data` and `rabbitmq-data`.
 - Checked on 2026-12-24: the image, limited like the Render server, passed all 44 contract checks against the owner's Supabase database from the development laptop. The temporary schema used for that has been removed. Nothing has been deployed to Render yet.
+- On a bad internet connection, database connections went silent without closing, and the application waited for them forever. `socketTimeout: 20` ends that: with all connections frozen on purpose, the old version never recovered and the new one worked again after 20 seconds.
+- The image contains an archive of loaded classes, made by a practice start during the build. On 0.1 CPU it cut a start from 84 to 55 seconds.
 
 ## 5. Risks
 

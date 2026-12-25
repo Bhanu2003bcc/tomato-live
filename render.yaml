@@ -1,11 +1,12 @@
-# Render Blueprint for the evaluation server. How to use it: docs/deployment/DEPLOYMENT.md
+# Render Blueprint for the evaluation server, using only free plans. How to use it: docs/deployment/DEPLOYMENT.md
 # Render asks for the values marked "sync: false" when the Blueprint is created. They never belong in git.
 services:
   - type: web
     name: tomato-live
     runtime: docker
-    plan: 0.5c-512mb # The free plan sleeps after 15 minutes, which would stop dispatch.
-    region: frankfurt # Must be near the database. It cannot be changed later.
+    # Sleeps after 15 minutes without requests. 0.5c-512mb ($7 a month) stays awake and has five times the CPU.
+    plan: free
+    region: singapore # Render's nearest to the database in Seoul. It cannot be changed later.
     healthCheckPath: /actuator/health/readiness
     autoDeployTrigger: checksPass
     envVars:
@@ -14,6 +15,9 @@ services:
       - key: DATABASE_USERNAME
         sync: false
       - key: DATABASE_PASSWORD
+        sync: false
+      # From CloudAMQP, because Render cannot run RabbitMQ for free.
+      - key: RABBITMQ_URL
         sync: false
       - key: WEBHOOK_SECRET
         sync: false
@@ -31,48 +35,17 @@ services:
           type: keyvalue
           name: tomato-live-redis
           property: connectionString
-      - key: RABBITMQ_HOST
-        fromService:
-          type: pserv
-          name: tomato-live-rabbitmq
-          property: host
-      - key: RABBITMQ_PORT
-        value: "5672"
-      - key: RABBITMQ_USERNAME
-        fromService:
-          type: pserv
-          name: tomato-live-rabbitmq
-          envVarKey: RABBITMQ_DEFAULT_USER
-      - key: RABBITMQ_PASSWORD
-        fromService:
-          type: pserv
-          name: tomato-live-rabbitmq
-          envVarKey: RABBITMQ_DEFAULT_PASS
       - key: JWT_SECRET
         generateValue: true
-      # Skips Java's slow optimizing compiler: on half a CPU that halves the start-up time and saves 100 MB.
+      # Skips Java's slow optimizing compiler, which costs a small server more than it gains.
       # Remove it on a server with 2 CPUs or more.
       - key: JAVA_TOOL_OPTIONS
         value: -XX:TieredStopAtLevel=1
-
-  # No disk: events wait in PostgreSQL until RabbitMQ confirms them, and orders that lose their message are found again.
-  - type: pserv
-    name: tomato-live-rabbitmq
-    runtime: image
-    image:
-      url: docker.io/library/rabbitmq:4.4-alpine
-    plan: 0.5c-512mb
-    region: frankfurt
-    envVars:
-      - key: RABBITMQ_DEFAULT_USER
-        value: tomato
-      - key: RABBITMQ_DEFAULT_PASS
-        generateValue: true
 
   # Holds rider positions and live updates only, so losing it is harmless.
   - type: keyvalue
     name: tomato-live-redis
     plan: free
-    region: frankfurt
+    region: singapore
     ipAllowList: [] # Reachable only from this Render workspace.
     maxmemoryPolicy: noeviction

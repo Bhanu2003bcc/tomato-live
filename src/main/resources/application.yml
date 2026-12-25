@@ -14,6 +14,9 @@ spring:
       data-source-properties:
         # Keeps the values of a refused row, such as an email or password hash, out of errors and logs.
         logServerErrorDetail: false
+        # Seconds to wait for the database to answer. By default a connection that has gone silent blocks forever, and
+        # a few of those block the whole application. This also limits every single statement of a migration.
+        socketTimeout: 20
   flyway:
     default-schema: ${DATABASE_SCHEMA:public}
   jpa:
@@ -32,10 +35,10 @@ spring:
       repositories:
         enabled: false
   rabbitmq:
-    host: ${RABBITMQ_HOST}
-    port: ${RABBITMQ_PORT}
-    username: ${RABBITMQ_USERNAME}
-    password: ${RABBITMQ_PASSWORD}
+    # Either RABBITMQ_URL, such as amqps://user:password@host/name, or the four separate settings.
+    addresses: ${RABBITMQ_URL:${RABBITMQ_HOST}:${RABBITMQ_PORT}}
+    username: ${RABBITMQ_USERNAME:}
+    password: ${RABBITMQ_PASSWORD:}
     connection-timeout: 2s
     publisher-confirm-type: simple
     listener:
