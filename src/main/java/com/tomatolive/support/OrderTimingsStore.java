@@ -16,8 +16,8 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Reads one order's story in a single statement, so all of it belongs to the same moment. This is the one
- * place that reads across modules' tables; it never writes.
+ * Reads one order's story in a single statement, so all of it belongs to the same moment. It reads across
+ * modules' tables, as ScreensStore does, and never writes.
  */
 @Repository
 class OrderTimingsStore {

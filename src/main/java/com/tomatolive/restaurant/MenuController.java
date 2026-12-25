@@ -11,6 +11,7 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -43,5 +44,12 @@ class MenuController {
             @Valid @RequestBody AddItemRequest request) {
         return ItemResponse.of(
                 restaurants.addMenuItem(CurrentUser.from(jwt), id, request.name(), request.price()));
+    }
+
+    @DeleteMapping("/{itemId}")
+    @Operation(summary = "Take a dish off the menu (that restaurant)", description = "Past orders keep it.")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void remove(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @PathVariable UUID itemId) {
+        restaurants.removeMenuItem(CurrentUser.from(jwt), id, itemId);
     }
 }

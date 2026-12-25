@@ -5,9 +5,11 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.geo.Distance;
 import org.springframework.data.geo.GeoResult;
@@ -15,6 +17,7 @@ import org.springframework.data.geo.Point;
 import org.springframework.data.redis.connection.RedisGeoCommands.GeoLocation;
 import org.springframework.data.redis.connection.RedisGeoCommands.GeoSearchCommandArgs;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ZSetOperations.TypedTuple;
 import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.data.redis.domain.geo.GeoReference;
 import org.springframework.data.redis.domain.geo.Metrics;
@@ -124,6 +127,35 @@ public class RiderLocations {
         Instant seenAt = Instant.ofEpochMilli(lastSeen.longValue());
         return Optional.of(new LastLocation(
                 new GeoPoint(point.getY(), point.getX()), seenAt, isOnline(seenAt, clock.instant())));
+    }
+
+    public long countOnline() {
+        Long count = redis.opsForZSet().count(LAST_SEEN,
+                clock.instant().minus(OFFLINE_AFTER).toEpochMilli() + 1, Double.POSITIVE_INFINITY);
+        return count == null ? 0 : count;
+    }
+
+    /** Riders seen in the last ten minutes, the latest first. */
+    public Map<UUID, LastLocation> recentlySeen(int limit) {
+        Instant now = clock.instant();
+        Set<TypedTuple<String>> seen = redis.opsForZSet().reverseRangeByScoreWithScores(LAST_SEEN,
+                now.minus(FORGET_AFTER).toEpochMilli(), Double.POSITIVE_INFINITY, 0, limit);
+        if (seen == null || seen.isEmpty()) {
+            return Map.of();
+        }
+        List<TypedTuple<String>> riders = List.copyOf(seen);
+        List<Point> points = redis.opsForGeo()
+                .position(POSITIONS, riders.stream().map(TypedTuple::getValue).toArray(String[]::new));
+        Map<UUID, LastLocation> found = new LinkedHashMap<>();
+        for (int i = 0; i < riders.size(); i++) {
+            Point point = points.get(i);
+            if (point != null) {
+                Instant seenAt = Instant.ofEpochMilli(riders.get(i).getScore().longValue());
+                found.put(UUID.fromString(riders.get(i).getValue()), new LastLocation(
+                        new GeoPoint(point.getY(), point.getX()), seenAt, isOnline(seenAt, now)));
+            }
+        }
+        return found;
     }
 
     /** Stops the index growing with riders who went home. */

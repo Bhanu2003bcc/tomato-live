@@ -7,6 +7,7 @@ import com.tomatolive.common.security.CurrentUser;
 import com.tomatolive.user.Role;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -17,10 +18,12 @@ public class RestaurantService {
 
     private final RestaurantRepository restaurants;
     private final MenuItemRepository menuItems;
+    private final Clock clock;
 
-    RestaurantService(RestaurantRepository restaurants, MenuItemRepository menuItems) {
+    RestaurantService(RestaurantRepository restaurants, MenuItemRepository menuItems, Clock clock) {
         this.restaurants = restaurants;
         this.menuItems = menuItems;
+        this.clock = clock;
     }
 
     @Transactional
@@ -45,6 +48,14 @@ public class RestaurantService {
                 new MenuItem(restaurantId, name, price.setScale(2, RoundingMode.UNNECESSARY)));
     }
 
+    @Transactional
+    public void removeMenuItem(CurrentUser caller, UUID restaurantId, UUID itemId) {
+        caller.requireSelf(Role.RESTAURANT, restaurantId);
+        menuItems.findByIdAndRestaurantIdAndRemovedAtIsNull(itemId, restaurantId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Menu item not found"))
+                .remove(clock.instant());
+    }
+
     @Transactional(readOnly = true)
     public GeoPoint location(UUID restaurantId) {
         return restaurants.findById(restaurantId).map(Restaurant::getLocation)
@@ -56,6 +67,6 @@ public class RestaurantService {
         if (!restaurants.existsById(restaurantId)) {
             throw new ApiException(ErrorCode.NOT_FOUND, "Restaurant not found");
         }
-        return menuItems.findByRestaurantIdOrderByName(restaurantId);
+        return menuItems.findByRestaurantIdAndRemovedAtIsNullOrderByName(restaurantId);
     }
 }
