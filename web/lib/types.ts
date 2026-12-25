@@ -2,6 +2,7 @@ export type Place = { lat: number; lng: number };
 
 export const STEPS = ["PLACED", "ACCEPTED", "READY", "PICKED_UP", "DELIVERED"] as const;
 export type OrderStatus = (typeof STEPS)[number] | "CANCELLED";
+export const isFinished = (status: OrderStatus) => status === "DELIVERED" || status === "CANCELLED";
 export type PaymentStatus = "PENDING" | "SUCCEEDED" | "FAILED" | "REFUNDED";
 
 export type Restaurant = { id: string; name: string; location: Place };

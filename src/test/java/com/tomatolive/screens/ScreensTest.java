@@ -74,6 +74,15 @@ class ScreensTest extends IntegrationTest {
     }
 
     @Test
+    void oneRestaurantIsFoundByItsId() throws Exception {
+        as(customer, get("/api/restaurants/" + restaurant.id())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value(restaurant.name()))
+                .andExpect(jsonPath("$.location.lat").value(10.0));
+        as(customer, get("/api/restaurants/" + customer.id())).andExpect(status().isNotFound());
+        mvc.perform(get("/api/restaurants/" + restaurant.id())).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void nearestRestaurantsComeFirst() throws Exception {
         String group = "Group " + UUID.randomUUID();
         registerRestaurantAt(group + " far", 10.5, 20);

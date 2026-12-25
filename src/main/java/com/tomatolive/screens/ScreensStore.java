@@ -113,6 +113,12 @@ class ScreensStore {
         }).list();
     }
 
+    Optional<Place> restaurant(UUID id) {
+        return jdbc.sql("SELECT r.id, u.name, r.lat, r.lng FROM restaurants r JOIN users u ON u.id = r.id WHERE r.id = :id")
+                .param("id", id).query((row, n) -> new Place(row.getObject("id", UUID.class), row.getString("name"),
+                        point(row, "lat", "lng"))).optional();
+    }
+
     /** secondsLeft is 0 for an offer that is no longer open. */
     Optional<OfferView> offer(UUID riderId, UUID offerId) {
         return jdbc.sql("""

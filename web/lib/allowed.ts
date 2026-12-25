@@ -3,6 +3,7 @@ const ID = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
 /** Everything the screens use. The backend's test hook, payment webhook and documentation stay out of reach. */
 const ALLOWED = [
   "GET restaurants",
+  "GET restaurants/:id",
   "GET restaurants/:id/menu",
   "POST restaurants/:id/menu",
   "DELETE restaurants/:id/menu/:id",

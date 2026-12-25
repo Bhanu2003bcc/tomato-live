@@ -23,7 +23,7 @@
 
   --animate-beat: beat 1.8s ease-in-out infinite;
   @keyframes beat {
-    50% { opacity: 0.35; }
+    50% { scale: 1.3; }
   }
 }
 
@@ -55,7 +55,7 @@
   .number { @apply tabular-nums; }
 
   /* Names on the map. Leaflet draws these elements itself. */
-  .pin { @apply flex! w-auto! -translate-x-1/2 -translate-y-full flex-col items-center; }
+  .pin { @apply flex! h-auto! w-auto! -translate-x-1/2 -translate-y-full flex-col items-center; }
   .pin span { @apply max-w-40 truncate rounded-control bg-ink px-2 py-1 font-sans text-xs font-semibold whitespace-nowrap text-white; }
   .pin::after { content: ""; @apply size-2 -translate-y-1 rotate-45 bg-ink; }
   .pin-rider span, .pin-rider::after { @apply bg-tomato; }

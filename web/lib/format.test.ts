@@ -12,6 +12,7 @@ describe("format", () => {
     expect(distance(994)).toBe("990 m");
     expect(distance(996)).toBe("1.0 km");
     expect(distance(2340)).toBe("2.3 km");
+    expect(distance(12_840)).toBe("13 km");
   });
 
   it("rounds waiting times up, so nobody is promised too much", () => {

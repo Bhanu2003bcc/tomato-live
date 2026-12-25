@@ -8,6 +8,7 @@ import com.tomatolive.order.OrderStatus;
 import com.tomatolive.screens.ScreensDtos.OfferView;
 import com.tomatolive.screens.ScreensDtos.OrderView;
 import com.tomatolive.screens.ScreensDtos.OrdersResponse;
+import com.tomatolive.screens.ScreensDtos.Place;
 import com.tomatolive.screens.ScreensDtos.RestaurantsResponse;
 import com.tomatolive.screens.ScreensStore.FoundOrder;
 import com.tomatolive.user.Role;
@@ -48,6 +49,14 @@ class ScreensController {
             @RequestParam(required = false) @DecimalMin("-180") @DecimalMax("180") Double lng) {
         return new RestaurantsResponse(
                 store.restaurants(q.strip(), lat == null || lng == null ? null : new GeoPoint(lat, lng)));
+    }
+
+    @GetMapping("/api/restaurants/{id}")
+    @Tag(name = "Restaurants")
+    @Operation(summary = "A restaurant's name and place (any signed-in user)")
+    Place restaurant(@PathVariable UUID id) {
+        return store.restaurant(id)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Restaurant not found"));
     }
 
     @GetMapping("/api/orders")

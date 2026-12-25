@@ -141,6 +141,7 @@ A comment line is sent every 15 seconds to keep the connection open. The stream 
 | `GET /api/support/delays?hours=24` | Admin | Late orders by category |
 | `DELETE /api/restaurants/{id}/menu/{itemId}` | That restaurant | Takes a dish off the menu; past orders keep it |
 | `GET /api/restaurants?q=&lat=&lng=` | Any signed-in user | At most 50 restaurants that have a menu, without evaluation ones |
+| `GET /api/restaurants/{id}` | Any signed-in user | Its name and place |
 | `GET /api/orders?status=&after=&limit=` | Everyone, their own; admin: all | Newest first. `next` goes into `after` for the next page |
 | `GET /api/orders/{id}/details` | As `GET /api/orders/{id}` | Adds names, payment status and history |
 | `GET /api/riders/{id}/offers/{offerId}` | That rider | Where an open offer leads and how long it lasts |

@@ -10,7 +10,7 @@ export const dayAndTime = (iso: string) => day.format(new Date(iso));
 
 export function distance(meters: number) {
   const rounded = Math.round(meters / 10) * 10;
-  return rounded < 1000 ? `${rounded} m` : `${(meters / 1000).toFixed(1)} km`;
+  return rounded < 1000 ? `${rounded} m` : `${(meters / 1000).toFixed(meters < 10_000 ? 1 : 0)} km`;
 }
 
 export function duration(seconds: number) {
