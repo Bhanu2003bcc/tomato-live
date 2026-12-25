@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/riders/{id}/offers")
+@RequestMapping({"/api/v1/riders/{id}/offers", "/api/riders/{id}/offers"})
 @Tag(name = "Riders")
 class OfferController {
 

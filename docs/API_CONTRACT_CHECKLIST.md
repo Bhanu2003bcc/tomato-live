@@ -9,6 +9,8 @@ The most important distinction in this document:
 
 ## 1. Endpoint checklist
 
+The brief names these addresses without a version. Each also exists under `/api/v1`, such as `POST /api/v1/orders`, and leads to the same code; a test compares the two lists.
+
 | # | Endpoint | Role | Success (proposed) | Phase | Done |
 |---|---|---|---|---|---|
 | 1 | `POST /api/orders` | Customer | 201 | 2 | ☑ |

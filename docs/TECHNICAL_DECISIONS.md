@@ -88,6 +88,7 @@ The twelve questions Prompt 02 asks to be investigated, plus two found during an
 | D-17 | An outbox table is polled with `FOR UPDATE SKIP LOCKED`, then published to RabbitMQ with confirms | An order change and its event cannot be separated by a crash | A small polling delay |
 | D-18 | Offer expiry: a database sweep about every second finds expired offers | Survives restarts and cannot expire the wrong offer. The accept check enforces the exact 30 s regardless | Next offer can start about 1 s late. Prompt 04 must compare it with RabbitMQ delay queues |
 | D-19 | Each server holds its own SSE connections in memory. Every server receives all order events (RabbitMQ) and rider movements (Redis pub/sub) | Several servers work without sticky sessions, at little extra cost | Every server handles every ping. The SSE connection target is undefined in the brief |
+| D-20 | Every endpoint has two addresses, `/api/v1/…` and `/api/…`. The second always means version 1 | A later version can change answers without breaking callers. The brief fixes the addresses without a version | Each controller names both. A test fails if one is missing |
 
 ### Notes from Phase 1
 

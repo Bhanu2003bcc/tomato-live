@@ -2,6 +2,7 @@ package com.tomatolive.auth;
 
 import com.tomatolive.common.security.CurrentUser;
 import jakarta.servlet.DispatcherType;
+import java.util.stream.Stream;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -28,11 +29,12 @@ class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
                         .requestMatchers("/docs", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/actuator/health/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, withAndWithoutVersion("/auth/register", "/auth/login"))
+                        .permitAll()
                         // Authenticated by its signature instead of a token.
-                        .requestMatchers(HttpMethod.POST, "/api/payments/webhook").permitAll()
+                        .requestMatchers(HttpMethod.POST, withAndWithoutVersion("/payments/webhook")).permitAll()
                         // When the hook is off no controller exists, so callers get 404.
-                        .requestMatchers(HttpMethod.POST, "/api/eval/actors").permitAll()
+                        .requestMatchers(HttpMethod.POST, withAndWithoutVersion("/eval/actors")).permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(authenticationConverter()))
@@ -45,6 +47,10 @@ class SecurityConfig {
     @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    private static String[] withAndWithoutVersion(String... paths) {
+        return Stream.of(paths).flatMap(path -> Stream.of("/api/v1" + path, "/api" + path)).toArray(String[]::new);
     }
 
     private static JwtAuthenticationConverter authenticationConverter() {

@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/support")
+@RequestMapping({"/api/v1/support", "/api/support"})
 @Tag(name = "Support")
 class SupportController {
 

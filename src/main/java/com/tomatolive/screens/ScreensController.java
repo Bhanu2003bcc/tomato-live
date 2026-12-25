@@ -27,11 +27,13 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Lists and details for people using the web app. */
 @RestController
+@RequestMapping({"/api/v1", "/api"})
 class ScreensController {
 
     private final ScreensStore store;
@@ -40,7 +42,7 @@ class ScreensController {
         this.store = store;
     }
 
-    @GetMapping("/api/restaurants")
+    @GetMapping("/restaurants")
     @Tag(name = "Restaurants")
     @Operation(summary = "Find restaurants by their name or a dish (any signed-in user)",
             description = "At most 50 that have a menu: the nearest first when `lat` and `lng` are sent, otherwise by name.")
@@ -51,7 +53,7 @@ class ScreensController {
                 store.restaurants(q.strip(), lat == null || lng == null ? null : new GeoPoint(lat, lng)));
     }
 
-    @GetMapping("/api/restaurants/{id}")
+    @GetMapping("/restaurants/{id}")
     @Tag(name = "Restaurants")
     @Operation(summary = "A restaurant's name and place (any signed-in user)")
     Place restaurant(@PathVariable UUID id) {
@@ -59,7 +61,7 @@ class ScreensController {
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "Restaurant not found"));
     }
 
-    @GetMapping("/api/orders")
+    @GetMapping("/orders")
     @Tag(name = "Orders")
     @Operation(summary = "List orders, newest first (customer, restaurant and rider: their own; admin: all)")
     OrdersResponse orders(@AuthenticationPrincipal Jwt jwt, @RequestParam(required = false) Set<OrderStatus> status,
@@ -72,7 +74,7 @@ class ScreensController {
                 : new OrdersResponse(found.subList(0, limit), found.get(limit - 1).id());
     }
 
-    @GetMapping("/api/orders/{id}/details")
+    @GetMapping("/orders/{id}/details")
     @Tag(name = "Orders")
     @Operation(summary = "An order with names, payment and history (its customer, restaurant or rider, or an admin)")
     OrderView order(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id) {
@@ -84,7 +86,7 @@ class ScreensController {
         return found.order();
     }
 
-    @GetMapping("/api/riders/{id}/offers/{offerId}")
+    @GetMapping("/riders/{id}/offers/{offerId}")
     @Tag(name = "Riders")
     @Operation(summary = "Where an open offer leads, and how long it lasts (that rider only)")
     OfferView offer(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id, @PathVariable UUID offerId) {

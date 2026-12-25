@@ -31,7 +31,7 @@ final class OrderDtos {
             @NotNull @Valid GeoPoint deliveryLocation) {
 
         record Line(
-                @Schema(description = "From GET /api/restaurants/{id}/menu") @NotNull UUID menuItemId,
+                @Schema(description = "From GET /api/v1/restaurants/{id}/menu") @NotNull UUID menuItemId,
                 @Schema(example = "2") @NotNull @Min(1) @Max(100) Integer quantity) {
         }
 

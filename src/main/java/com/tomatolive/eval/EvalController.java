@@ -24,7 +24,7 @@ class EvalController {
         this.eval = eval;
     }
 
-    @PostMapping("/api/eval/actors")
+    @PostMapping({"/api/v1/eval/actors", "/api/eval/actors"})
     @Operation(summary = "Create test riders, restaurants and customers with tokens (evaluation only)", description = """
             Each actor's `token` works on every endpoint its role may use. Restaurants and riders are placed within
             about 1 km of `near`. Riders start online and go offline after 60 seconds without a location. Every

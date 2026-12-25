@@ -37,7 +37,7 @@ class PaymentWebhookController {
     }
 
     /** Reads the raw bytes itself: the signature covers them exactly, so nothing may parse them first. */
-    @PostMapping("/api/payments/webhook")
+    @PostMapping({"/api/v1/payments/webhook", "/api/payments/webhook"})
     @Operation(summary = "Signed payment provider event",
             description = "Authenticated by X-Signature, not JWT. A repeated event ID returns 200 with no effect.",
             parameters = @Parameter(name = WebhookSignature.HEADER, in = ParameterIn.HEADER, required = true,

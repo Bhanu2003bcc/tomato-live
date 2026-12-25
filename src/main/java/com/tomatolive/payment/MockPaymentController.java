@@ -31,7 +31,7 @@ class MockPaymentController {
         this.orders = orders;
     }
 
-    @PostMapping("/api/payments/mock/{orderId}")
+    @PostMapping({"/api/v1/payments/mock/{orderId}", "/api/payments/mock/{orderId}"})
     @ResponseStatus(HttpStatus.ACCEPTED)
     @Operation(summary = "Simulate the customer paying (development only)")
     void pay(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID orderId,

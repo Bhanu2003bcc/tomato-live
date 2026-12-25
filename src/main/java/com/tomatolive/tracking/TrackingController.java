@@ -34,7 +34,8 @@ class TrackingController {
         this.clock = clock;
     }
 
-    @GetMapping(path = "/api/orders/{id}/track", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+    @GetMapping(path = {"/api/v1/orders/{id}/track", "/api/orders/{id}/track"},
+            produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     @Operation(summary = "Follow an order live (its customer, or an admin)", description = """
             Server-Sent Events. Send the token in the Authorization header.
 

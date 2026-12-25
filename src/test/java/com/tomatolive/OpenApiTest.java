@@ -28,6 +28,7 @@ class OpenApiTest extends IntegrationTest {
 
     @Autowired
     private JsonMapper json;
+    /** The page shows this version first. */
     private JsonNode api;
 
     private record Endpoint(String name, JsonNode documentation) {
@@ -35,12 +36,16 @@ class OpenApiTest extends IntegrationTest {
 
     @BeforeEach
     void readDocumentation() throws Exception {
+        api = read("/v3/api-docs/v1");
+    }
+
+    private JsonNode read(String path) throws Exception {
         // A real request, because the server itself interprets the header that a hosting proxy adds.
         HttpResponse<String> response = HttpClient.newHttpClient().send(
-                HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/v3/api-docs"))
+                HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
                         .header("X-Forwarded-Proto", "https").build(), HttpResponse.BodyHandlers.ofString());
         assertThat(response.statusCode()).isEqualTo(200);
-        api = json.readTree(response.body());
+        return json.readTree(response.body());
     }
 
     @Test
@@ -50,11 +55,36 @@ class OpenApiTest extends IntegrationTest {
 
     @Test
     void everyRequiredEndpointIsListed() {
-        assertThat(endpoints().map(Endpoint::name)).containsAll(REQUIRED);
+        assertThat(endpoints().map(Endpoint::name)).containsAll(withVersion(REQUIRED))
+                .allMatch(name -> name.contains(" /api/v1/"));
+    }
+
+    @Test
+    void theAddressesOfTheAssignmentAreListedAsWell() throws Exception {
+        List<String> versioned = endpoints().map(Endpoint::name).toList();
+        // Someone who only knows the usual address of the description must find them, too.
+        api = read("/v3/api-docs");
+        assertThat(endpoints().map(Endpoint::name)).containsAll(REQUIRED).containsAll(versioned);
+        api = read("/v3/api-docs/unversioned");
+        assertThat(withVersion(endpoints().map(Endpoint::name).toList()))
+                .containsExactlyInAnyOrderElementsOf(versioned);
+        everyEndpointSaysWhatItDoesWhoMayUseItAndHowItFails(PUBLIC);
+    }
+
+    @Test
+    void theDocumentationPageOpensWithTheVersion() throws Exception {
+        JsonNode page = read("/v3/api-docs/swagger-config");
+        assertThat(page.path("urls.primaryName").asString()).isEqualTo("v1");
+        assertThat(page.path("urls").findValuesAsString("url"))
+                .containsExactlyInAnyOrder("/v3/api-docs/v1", "/v3/api-docs/unversioned");
     }
 
     @Test
     void everyEndpointSaysWhatItDoesWhoMayUseItAndHowItFails() {
+        everyEndpointSaysWhatItDoesWhoMayUseItAndHowItFails(withVersion(PUBLIC));
+    }
+
+    private void everyEndpointSaysWhatItDoesWhoMayUseItAndHowItFails(List<String> withoutToken) {
         assertThat(endpoints()).allSatisfy(endpoint -> {
             assertThat(endpoint.documentation().path("summary").asString("")).as(endpoint.name()).isNotBlank();
             JsonNode error = endpoint.documentation().at("/responses/default/content/application~1json");
@@ -66,7 +96,7 @@ class OpenApiTest extends IntegrationTest {
         assertThat(api.at("/components/securitySchemes/bearer/bearerFormat").asString()).isEqualTo("JWT");
         assertThat(endpoints().filter(endpoint -> endpoint.documentation().path("security").isArray()
                 && endpoint.documentation().path("security").isEmpty()).map(Endpoint::name))
-                .containsExactlyInAnyOrderElementsOf(PUBLIC);
+                .containsExactlyInAnyOrderElementsOf(withoutToken);
     }
 
     @Test
@@ -85,9 +115,13 @@ class OpenApiTest extends IntegrationTest {
 
     @Test
     void liveTrackingIsDocumentedAsAnEventStream() {
-        JsonNode content = api.at("/paths/~1api~1orders~1{id}~1track/get/responses/200/content");
+        JsonNode content = api.at("/paths/~1api~1v1~1orders~1{id}~1track/get/responses/200/content");
         assertThat(content.propertyNames()).containsExactly("text/event-stream");
         assertThat(content.toString()).contains("event:snapshot", "event:location", "event:eta", "event:status");
+    }
+
+    private static List<String> withVersion(List<String> endpoints) {
+        return endpoints.stream().map(name -> name.replace(" /api/", " /api/v1/")).toList();
     }
 
     private Stream<Endpoint> endpoints() {

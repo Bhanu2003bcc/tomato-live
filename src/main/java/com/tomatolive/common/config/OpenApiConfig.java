@@ -16,7 +16,7 @@ import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import java.util.List;
 import java.util.Map;
-import org.springdoc.core.customizers.OpenApiCustomizer;
+import org.springdoc.core.customizers.GlobalOpenApiCustomizer;
 import org.springdoc.core.properties.SpringDocConfigProperties;
 import org.springdoc.core.providers.ObjectMapperProvider;
 import org.springframework.context.annotation.Bean;
@@ -28,20 +28,23 @@ public class OpenApiConfig {
     private static final String DESCRIPTION = """
             Food ordering, rider dispatch and live tracking.
 
-            **Signing in.** Send `Authorization: Bearer <token>`. Tokens come from `POST /api/auth/register`,
-            `POST /api/auth/login` or, on an evaluation server, `POST /api/eval/actors`. The roles are customer,
+            **Versions.** Every address starts with `/api/v1`. The same addresses without `/v1`, such as `/api/orders`,
+            always mean version 1. A change that would break a caller gets a new version beside this one.
+
+            **Signing in.** Send `Authorization: Bearer <token>`. Tokens come from `POST /api/v1/auth/register`,
+            `POST /api/v1/auth/login` or, on an evaluation server, `POST /api/v1/eval/actors`. The roles are customer,
             restaurant, rider and admin; each endpoint says who may use it.
 
             **One order from start to finish**
 
-            1. `POST /api/eval/actors` creates riders, restaurants and customers with tokens.
-            2. `GET /api/restaurants/{id}/menu` gives the item IDs an order needs.
-            3. The customer calls `POST /api/orders` and may follow it live with `GET /api/orders/{id}/track`.
-            4. The payment provider calls `POST /api/payments/webhook`. Unpaid orders cannot be accepted.
+            1. `POST /api/v1/eval/actors` creates riders, restaurants and customers with tokens.
+            2. `GET /api/v1/restaurants/{id}/menu` gives the item IDs an order needs.
+            3. The customer calls `POST /api/v1/orders` and may follow it live with `GET /api/v1/orders/{id}/track`.
+            4. The payment provider calls `POST /api/v1/payments/webhook`. Unpaid orders cannot be accepted.
             5. The restaurant sets the status to `ACCEPTED`, then `READY`.
-            6. The nearest free rider finds the order in `GET /api/riders/{id}/offers` within a few seconds and has
+            6. The nearest free rider finds the order in `GET /api/v1/riders/{id}/offers` within a few seconds and has
                30 seconds to accept it. After that, or if they decline, the next rider is asked.
-            7. That rider sends `POST /api/riders/{id}/location` every 5 seconds and sets the status to `PICKED_UP`,
+            7. That rider sends `POST /api/v1/riders/{id}/location` every 5 seconds and sets the status to `PICKED_UP`,
                then `DELIVERED`.
 
             **Errors** always have the same format. `error.code` is stable; `error.message` is for people.""";
@@ -64,7 +67,7 @@ public class OpenApiConfig {
 
     /** Every endpoint uses one error format, so it is added to all of them here instead of on each method. */
     @Bean
-    OpenApiCustomizer errorResponses(SpringDocConfigProperties properties) {
+    GlobalOpenApiCustomizer errorResponses(SpringDocConfigProperties properties) {
         return api -> {
             ResolvedSchema error = ModelConverters.getInstance(properties.isOpenapi31())
                     .resolveAsResolvedSchema(new AnnotatedType(ErrorResponse.class).resolveAsRef(true));

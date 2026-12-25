@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 850" role="img" aria-labelledby="title desc">
+  <title id="title">Tomato Live system design</title>
+  <desc id="desc">Browsers use the web app on Vercel. The web app, the evaluator and the payment provider call one Spring Boot application on Render. It stores orders in PostgreSQL, sends events through RabbitMQ, finds riders in Redis and streams live positions back.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; fill: #1f2328; text-anchor: middle; }
+    .name { font-size: 17px; font-weight: 700; }
+    .sub, .label { font-size: 14.5px; }
+    .sub { fill: #424a53; }
+    .label { fill: #1f2328; paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; text-anchor: start; }
+    .number { font-size: 14px; font-weight: 700; fill: #fff; }
+    .step { fill: #1f2328; }
+    .line { fill: none; stroke: #57606a; stroke-width: 1.8; marker-end: url(#arrow); }
+    .ours rect { fill: #fdeeeb; stroke: #c2301b; stroke-width: 1.5; }
+    .store rect { fill: #e7f1fc; stroke: #2a6cb0; stroke-width: 1.5; }
+    .outside rect { fill: #f3f4f6; stroke: #818b98; stroke-width: 1.5; }
+    .host { fill: #fff; stroke: #818b98; stroke-width: 1.5; stroke-dasharray: 6 5; }
+    .hostname { font-size: 15px; font-weight: 600; fill: #424a53; text-anchor: start; }
+    .key { font-size: 14.5px; text-anchor: start; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#57606a"/></marker>
+  </defs>
+  <rect x="1" y="1" width="998" height="848" rx="14" fill="#fff" stroke="#d1d9e0"/>
+
+  <!-- Who uses it -->
+  <g class="outside">
+    <rect x="40" y="24" width="390" height="62" rx="10"/>
+    <text class="name" x="235" y="51">Customers, restaurants, riders, admins</text>
+    <text class="sub" x="235" y="72">in a browser, on a computer or phone</text>
+  </g>
+  <g class="outside">
+    <rect x="470" y="24" width="210" height="62" rx="10"/>
+    <text class="name" x="575" y="51">Evaluator</text>
+    <text class="sub" x="575" y="72">calls the API directly</text>
+  </g>
+  <g class="outside">
+    <rect x="720" y="24" width="240" height="62" rx="10"/>
+    <text class="name" x="840" y="51">Payment provider</text>
+    <text class="sub" x="840" y="72">simulated, signs its messages</text>
+  </g>
+
+  <!-- Vercel -->
+  <g class="ours">
+    <rect x="40" y="142" width="390" height="62" rx="10"/>
+    <text class="name" x="235" y="169">Web app</text>
+    <text class="sub" x="235" y="190">Next.js on Vercel, keeps the token in a cookie</text>
+  </g>
+
+  <!-- Render -->
+  <rect class="host" x="20" y="262" width="960" height="394" rx="14"/>
+  <text class="hostname" x="40" y="287">Render: one Spring Boot application and Redis</text>
+  <g class="ours">
+    <rect x="40" y="302" width="920" height="58" rx="10"/>
+    <text class="name" x="500" y="327">API  /api/v1</text>
+    <text class="sub" x="500" y="348">checks token, role, signature and input</text>
+  </g>
+  <g class="ours">
+    <rect x="40" y="416" width="150" height="66" rx="10"/>
+    <text class="name" x="115" y="445">Orders</text>
+    <text class="sub" x="115" y="466">menus, payments</text>
+  </g>
+  <g class="ours">
+    <rect x="210" y="416" width="250" height="66" rx="10"/>
+    <text class="name" x="335" y="445">Dispatch</text>
+    <text class="sub" x="335" y="466">asks one rider at a time</text>
+  </g>
+  <g class="ours">
+    <rect x="480" y="416" width="150" height="66" rx="10"/>
+    <text class="name" x="555" y="445">Rider positions</text>
+    <text class="sub" x="555" y="466">a new one every 5 s</text>
+  </g>
+  <g class="ours">
+    <rect x="650" y="416" width="150" height="66" rx="10"/>
+    <text class="name" x="725" y="445">Live tracking</text>
+    <text class="sub" x="725" y="466">place, ETA, status</text>
+  </g>
+  <g class="ours">
+    <rect x="820" y="416" width="140" height="66" rx="10"/>
+    <text class="name" x="890" y="445">Support</text>
+    <text class="sub" x="890" y="466">from order data</text>
+  </g>
+  <g class="ours">
+    <rect x="248" y="562" width="144" height="66" rx="10"/>
+    <text class="name" x="320" y="591">Event sender</text>
+    <text class="sub" x="320" y="612">retries until sent</text>
+  </g>
+  <g class="store">
+    <rect x="480" y="562" width="150" height="66" rx="10"/>
+    <text class="name" x="555" y="591">Redis</text>
+    <text class="sub" x="555" y="612">who is where now</text>
+  </g>
+
+  <!-- Other services -->
+  <g class="store">
+    <rect x="40" y="712" width="290" height="66" rx="10"/>
+    <text class="name" x="185" y="741">PostgreSQL</text>
+    <text class="sub" x="185" y="762">Supabase: orders, offers, events</text>
+  </g>
+  <g class="store">
+    <rect x="362" y="712" width="400" height="66" rx="10"/>
+    <text class="name" x="562" y="741">RabbitMQ</text>
+    <text class="sub" x="562" y="762">CloudAMQP: a message for every order change</text>
+  </g>
+  <g class="outside">
+    <rect x="800" y="712" width="160" height="66" rx="10"/>
+    <text class="name" x="880" y="741">Gemini</text>
+    <text class="sub" x="880" y="762">optional wording</text>
+  </g>
+
+  <!-- Requests -->
+  <path class="line" d="M235 86V140"/>
+  <path class="line" d="M392 204V300"/>
+  <path class="line" d="M416 302V206"/>
+  <text class="label" x="426" y="240">live stream</text>
+  <path class="line" d="M575 86V300"/>
+  <path class="line" d="M840 86V300"/>
+  <text class="label" x="850" y="186">webhook</text>
+  <path class="line" d="M115 360V414"/>
+  <path class="line" d="M335 360V414"/>
+  <text class="label" x="345" y="392">accept</text>
+  <path class="line" d="M555 360V414"/>
+  <path class="line" d="M725 416V362"/>
+  <path class="line" d="M890 360V414"/>
+
+  <!-- One order, step by step -->
+  <path class="line" d="M90 482V710"/>
+  <path class="line" d="M228 482V710"/>
+  <path class="line" d="M290 712V630"/>
+  <path class="line" d="M376 628V710"/>
+  <path class="line" d="M418 712V484"/>
+  <path class="line" d="M444 482V595H478"/>
+  <path class="line" d="M555 482V560"/>
+  <path class="line" d="M630 595H686V484"/>
+  <path class="line" d="M740 712V484"/>
+  <path class="line" d="M890 482V710"/>
+  <circle class="step" cx="90" cy="590" r="12"/><text class="number" x="90" y="595">1</text>
+  <circle class="step" cx="290" cy="676" r="12"/><text class="number" x="290" y="681">2</text>
+  <circle class="step" cx="376" cy="676" r="12"/><text class="number" x="376" y="681">3</text>
+  <circle class="step" cx="418" cy="676" r="12"/><text class="number" x="418" y="681">4</text>
+  <circle class="step" cx="444" cy="540" r="12"/><text class="number" x="444" y="545">5</text>
+  <circle class="step" cx="228" cy="540" r="12"/><text class="number" x="228" y="545">6</text>
+  <circle class="step" cx="725" cy="389" r="12"/><text class="number" x="725" y="394">7</text>
+
+  <!-- Key -->
+  <g class="ours"><rect x="40" y="808" width="20" height="16" rx="4"/></g><text class="key" x="68" y="821">Our code</text>
+  <g class="store"><rect x="160" y="808" width="20" height="16" rx="4"/></g><text class="key" x="188" y="821">Data store or message broker</text>
+  <g class="outside"><rect x="410" y="808" width="20" height="16" rx="4"/></g><text class="key" x="438" y="821">People and outside services</text>
+  <circle class="step" cx="660" cy="816" r="10"/><text class="key" x="678" y="821">One order, explained below</text>
+</svg>

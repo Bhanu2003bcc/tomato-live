@@ -88,6 +88,14 @@ springdoc:
   default-produces-media-type: application/json
   swagger-ui:
     path: /docs
+    urls-primary-name: v1
+  # Two views of the same endpoints. The assignment names them without a version.
+  group-configs:
+    - group: v1
+      paths-to-match: /api/v1/**
+    - group: unversioned
+      paths-to-match: /api/**
+      paths-to-exclude: /api/v1/**
 
 logging:
   pattern:
@@ -106,7 +114,7 @@ tomato:
     timestamp-tolerance: 5m
     # Lets customers "pay" without money. Never enable where payments are real.
     mock-enabled: ${MOCK_PAYMENTS_ENABLED:false}
-    mock-webhook-url: ${MOCK_WEBHOOK_URL:http://localhost:${server.port:8080}/api/payments/webhook}
+    mock-webhook-url: ${MOCK_WEBHOOK_URL:http://localhost:${server.port:8080}/api/v1/payments/webhook}
   dispatch:
     radius-meters: ${DISPATCH_RADIUS_METERS:5000}
     offer-ttl: 30s

@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/restaurants/{id}/menu")
+@RequestMapping({"/api/v1/restaurants/{id}/menu", "/api/restaurants/{id}/menu"})
 @Tag(name = "Restaurants")
 class MenuController {
 

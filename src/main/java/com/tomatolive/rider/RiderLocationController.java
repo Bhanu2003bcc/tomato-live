@@ -31,7 +31,7 @@ class RiderLocationController {
             Instant recordedAt) {
     }
 
-    @PostMapping("/api/riders/{id}/location")
+    @PostMapping({"/api/v1/riders/{id}/location", "/api/riders/{id}/location"})
     @Operation(summary = "Report the rider's position (that rider only)",
             description = "Send every 5 seconds. A rider silent for 60 seconds is offline and gets no offers.")
     LocationResponse report(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID id,
