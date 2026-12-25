@@ -63,11 +63,11 @@ class ScreensController {
     @Tag(name = "Orders")
     @Operation(summary = "List orders, newest first (customer, restaurant and rider: their own; admin: all)")
     OrdersResponse orders(@AuthenticationPrincipal Jwt jwt, @RequestParam(required = false) Set<OrderStatus> status,
-            @RequestParam(required = false) UUID after,
+            @RequestParam(required = false) Boolean paid, @RequestParam(required = false) UUID after,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int limit) {
         Set<OrderStatus> statuses = status == null || status.isEmpty() ? EnumSet.allOf(OrderStatus.class) : status;
         // One more than asked for shows whether there is another page.
-        List<OrderView> found = store.orders(CurrentUser.from(jwt), statuses, after, limit + 1);
+        List<OrderView> found = store.orders(CurrentUser.from(jwt), statuses, paid, after, limit + 1);
         return found.size() <= limit ? new OrdersResponse(found, null)
                 : new OrdersResponse(found.subList(0, limit), found.get(limit - 1).id());
     }

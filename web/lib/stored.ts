@@ -11,6 +11,14 @@ function subscribe(listener: () => void) {
   };
 }
 
+const PERSON = "tomato.person";
+
+/** Called at every sign-in. Forgets the last person's place and basket when somebody else uses this device. */
+export function keepOnlyFor(personId: string) {
+  if (localStorage.getItem(PERSON) !== personId) localStorage.clear();
+  localStorage.setItem(PERSON, personId);
+}
+
 /** A value this device remembers. Signing out forgets all of them. */
 export function useStored<T>(key: string, fallback: T): [T, (value: T) => void] {
   const text = useSyncExternalStore(subscribe, () => localStorage.getItem(key), () => null);

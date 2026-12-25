@@ -17,18 +17,51 @@ jobs:
           java-version: 21
           cache: maven
       - run: ./mvnw -B -ntp verify
-  contract:
-    # Starts everything the way the README says, then checks it from the outside like an evaluator.
+  web:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm run types
+      - run: npm test
+  contract:
+    # Starts everything the way the README says, then checks it from the outside: first the API like an evaluator,
+    # then the web app like the people using it.
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: web/package-lock.json
       - run: |
           cp .env.example .env
-          sed -i "s/^JWT_SECRET=.*/JWT_SECRET=$(openssl rand -hex 32)/; s/^WEBHOOK_SECRET=.*/WEBHOOK_SECRET=whsec_ci/; s/^EVAL_ENABLED=.*/EVAL_ENABLED=true/" .env
+          sed -i "s/^JWT_SECRET=.*/JWT_SECRET=$(openssl rand -hex 32)/; s/^WEBHOOK_SECRET=.*/WEBHOOK_SECRET=whsec_ci/; s/^EVAL_ENABLED=.*/EVAL_ENABLED=true/; s/^ADMIN_EMAIL=.*/ADMIN_EMAIL=admin@example.com/; s/^ADMIN_PASSWORD=.*/ADMIN_PASSWORD=admin-password/" .env
           docker compose --profile app up -d --build --wait --wait-timeout 300
       - run: python3 scripts/contract_check.py http://localhost:8080
         env:
           WEBHOOK_SECRET: whsec_ci
+      - run: npm ci --ignore-scripts && npm run build && npm run e2e
+        working-directory: web
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
       - if: failure()
         run: docker compose --profile app logs --tail 200
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-tests
+          path: web/playwright-report
+          if-no-files-found: ignore

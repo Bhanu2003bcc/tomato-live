@@ -75,6 +75,8 @@ describe("offers", () => {
     expect(card).toHaveTextContent("1.2 km to the restaurant");
     expect(card).toHaveTextContent("3 dishes");
     expect(screen.getByRole("timer")).toHaveTextContent("24 s left");
+    // Screen readers announce a new offer, but not every second of it.
+    expect(screen.getByRole("timer")).toHaveAttribute("aria-live", "off");
 
     await userEvent.click(screen.getByRole("button", { name: "Accept" }));
     expect(api).toHaveBeenCalledWith(`riders/${ID}/offers/f-1/accept`, { method: "POST" });

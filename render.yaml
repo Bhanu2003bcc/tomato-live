@@ -9,6 +9,9 @@ services:
     region: singapore # Render's nearest to the database in Seoul. It cannot be changed later.
     healthCheckPath: /actuator/health/readiness
     autoDeployTrigger: checksPass
+    # Changes that do not concern the server do not restart it.
+    buildFilter:
+      ignoredPaths: ["web/**", "docs/**", "**/*.md"]
     envVars:
       - key: DATABASE_URL
         sync: false
@@ -23,6 +26,14 @@ services:
         sync: false
       # "true" gives tokens to anyone who asks. Set it to "false" in the dashboard after the evaluation.
       - key: EVAL_ENABLED
+        sync: false
+      # The web app's demonstration: "true" lets customers pay their own orders without real money.
+      - key: MOCK_PAYMENTS_ENABLED
+        sync: false
+      # The first admin. Leave both empty for none.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
         sync: false
       # Supabase opens tables in "public" to its web API, so the application keeps its own away from there.
       - key: DATABASE_SCHEMA

@@ -142,7 +142,7 @@ A comment line is sent every 15 seconds to keep the connection open. The stream 
 | `DELETE /api/restaurants/{id}/menu/{itemId}` | That restaurant | Takes a dish off the menu; past orders keep it |
 | `GET /api/restaurants?q=&lat=&lng=` | Any signed-in user | At most 50 restaurants that have a menu, without evaluation ones |
 | `GET /api/restaurants/{id}` | Any signed-in user | Its name and place |
-| `GET /api/orders?status=&after=&limit=` | Everyone, their own; admin: all | Newest first. `next` goes into `after` for the next page |
+| `GET /api/orders?status=&paid=&after=&limit=` | Everyone, their own; admin: all | Newest first. `next` goes into `after` for the next page |
 | `GET /api/orders/{id}/details` | As `GET /api/orders/{id}` | Adds names, payment status and history |
 | `GET /api/riders/{id}/offers/{offerId}` | That rider | Where an open offer leads and how long it lasts |
 | `GET /api/admin/overview`, `GET /api/admin/riders` | Admin | The last 24 hours in numbers; riders on shift |
@@ -166,7 +166,7 @@ Actor limits: each count is 0 to 1000 and `rider_capacity` is 1 to 100. Each eva
 | Unknown resource; actors hook while disabled | 404 |
 | Illegal transition; unpaid acceptance; offer expired, used or lost | 409 |
 | Idempotency key reused with a different body; webhook amount mismatch | 422 |
-| More than 10 open tracking streams for one order; rate limit, if added | 429 |
+| More than 10 open tracking streams for one order; 10 wrong passwords for one email within 15 minutes | 429 |
 | Redis or the database is unreachable | 503 |
 
 The webhook answers `{ "result": "PROCESSED" }`, `DUPLICATE` or `IGNORED`. A signed event for an unknown order returns 404.

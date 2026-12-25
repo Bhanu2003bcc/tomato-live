@@ -66,7 +66,7 @@ Test IDs describe planned coverage; section 8 shows what exists.
 | FR-25 | Simulator: 200 orders, 100 moving riders (G2) | Should | scripts | Public API only | Zero duplicate assignments and capacity violations | T-SIM-1 |
 | FR-26 | Batch two orders on one route | Could | dispatch | none yet | Defined only if approved after the mandatory work | none yet |
 | FR-27 | Surge-aware assignment | Could | dispatch | none yet | As above | none yet |
-| FR-28 | Rate limiting | Could | common | HTTP 429 | Must not block the evaluator's burst | T-SEC-6 |
+| FR-28 | Rate limiting: 10 wrong passwords per email in 15 minutes | Could | auth | HTTP 429 | Must not block the evaluator's burst | T-SEC-6 |
 
 ### Data consistency (DATA)
 

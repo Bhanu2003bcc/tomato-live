@@ -83,14 +83,15 @@ class ScreensStore {
     }
 
     /** Newest first. Continues after the given order, so new orders arriving do not shift the pages. */
-    List<OrderView> orders(CurrentUser caller, Collection<OrderStatus> statuses, UUID after, int limit) {
+    List<OrderView> orders(CurrentUser caller, Collection<OrderStatus> statuses, Boolean paid, UUID after, int limit) {
         return jdbc.sql(ORDER.formatted("true") + "WHERE " + visibleTo(caller) + """
                  AND o.status IN (:statuses)
+                 AND (CAST(:paid AS boolean) IS NULL OR (p.status = 'SUCCEEDED') = CAST(:paid AS boolean))
                  AND (CAST(:after AS uuid) IS NULL
                     OR (o.created_at, o.id) < (SELECT created_at, id FROM orders WHERE id = CAST(:after AS uuid)))
                 ORDER BY o.created_at DESC, o.id DESC LIMIT :limit
                 """).param("caller", caller.id()).param("statuses", statuses.stream().map(Enum::name).toList())
-                .param("after", after).param("limit", limit).query(this::order).list().stream()
+                .param("paid", paid).param("after", after).param("limit", limit).query(this::order).list().stream()
                 .map(FoundOrder::order).toList();
     }
 

@@ -14,7 +14,11 @@ export default defineConfig({
     baseURL: "http://localhost:3000",
     actionTimeout: 15_000,
     trace: "retain-on-failure",
-    launchOptions: { executablePath: process.env.CHROMIUM_PATH },
+    launchOptions: {
+      executablePath: process.env.CHROMIUM_PATH,
+      // OpenStreetMap's servers are run by volunteers and are not there for test runs.
+      args: ["--host-resolver-rules=MAP tile.openstreetmap.org ~NOTFOUND"],
+    },
   },
   webServer: {
     command: "npm start",

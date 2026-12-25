@@ -299,6 +299,16 @@ class ScreensTest extends IntegrationTest {
         return new Person(JsonPath.read(reply, "$.id"), JsonPath.read(reply, "$.token"), "Admin");
     }
 
+    @Test
+    void ordersAreFilteredByPayment() throws Exception {
+        String paid = place(customer);
+        String unpaid = place(customer);
+        jdbc.update("update payments set status = 'SUCCEEDED' where order_id = ?::uuid", paid);
+        assertThat(listed(restaurant, "?paid=true")).containsExactly(paid);
+        assertThat(listed(restaurant, "?paid=false")).containsExactly(unpaid);
+        assertThat(listed(restaurant, "")).containsExactly(unpaid, paid);
+    }
+
     private String orderBody() {
         return """
                 {"restaurant_id":"%s","items":[{"menu_item_id":"%s","quantity":2}],

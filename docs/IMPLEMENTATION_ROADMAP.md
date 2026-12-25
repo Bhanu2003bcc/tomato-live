@@ -148,6 +148,20 @@ Depends on: 7, and D-05.
 
 **Exit check:** every checklist box is ticked from a passing test.
 
+### Web app (requested by the user, outside the brief)
+Depends on: 8. Lives in [`web/`](../web/README.md).
+
+| Task | Result |
+|---|---|
+| W1 | Read-only endpoints for lists, details and admin numbers |
+| W2 | Accounts, session cookie, allowlisted forwarding, security headers |
+| W3 | Customer: find a restaurant, order, pay, follow live, ask for help |
+| W4 | Restaurant and rider |
+| W5 | Admin panel |
+| W6 | Limit on wrong passwords, browser tests in CI, Vercel guide |
+
+**Exit check:** browser tests for every role pass against the real server. Open: the same flow on Vercel, once deployed.
+
 ### Phase 9: Load, failure and simulation (G2, Engineering)
 Depends on: 8.
 
@@ -168,7 +182,7 @@ Depends on: 9.
 | 10.2 | Full CI: scans and image build |
 | 10.3 | Security audit, README, recovery guide, final audit |
 
-Bonuses (rate limiting, batching, surge) are considered only after this phase.
+Bonuses (batching, surge) are considered only after this phase.
 
 ## 4. What can be delayed if time is short
 

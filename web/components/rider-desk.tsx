@@ -168,7 +168,7 @@ function Countdown({ from, onEnd }: { from: number; onEnd: () => unknown }) {
     return () => clearTimeout(timer);
   }, [left, onEnd]);
   return (
-    <p role="timer" className={`number shrink-0 rounded-control px-2 py-1 font-semibold ${left <= 10 ? "bg-tomato text-white" : "bg-tomato-soft text-tomato-deep"}`}>
+    <p role="timer" aria-live="off" className={`number shrink-0 rounded-control px-2 py-1 font-semibold ${left <= 10 ? "bg-tomato text-white" : "bg-tomato-soft text-tomato-deep"}`}>
       {left} s left
     </p>
   );

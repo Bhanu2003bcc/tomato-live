@@ -1,6 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, expect, it } from "vitest";
-import { useStored } from "./stored";
+import { keepOnlyFor, useStored } from "./stored";
 
 beforeEach(() => localStorage.clear());
 
@@ -17,4 +17,13 @@ it("remembers a value and shares it between components", () => {
 it("starts again when the stored text is broken", () => {
   localStorage.setItem("tomato.test", "{oops");
   expect(renderHook(() => useStored("tomato.test", 7)).result.current[0]).toBe(7);
+});
+
+it("keeps what a person stored when they come back, but not for the next person", () => {
+  keepOnlyFor("asha");
+  localStorage.setItem("tomato.place", "1");
+  keepOnlyFor("asha");
+  expect(localStorage.getItem("tomato.place")).toBe("1");
+  keepOnlyFor("ravi");
+  expect(localStorage.getItem("tomato.place")).toBeNull();
 });

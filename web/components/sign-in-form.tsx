@@ -4,6 +4,7 @@ import type { FormEvent } from "react";
 import { api, useAction } from "@/lib/api";
 import { leaveTo } from "@/lib/leave";
 import { homeFor, type Role, roleForPage } from "@/lib/pages";
+import { keepOnlyFor } from "@/lib/stored";
 import { Field, PasswordField } from "./field";
 import { ErrorNotice } from "./notice";
 
@@ -15,7 +16,8 @@ function destination(role: Role, next: string | undefined) {
 export function SignInForm({ next }: { next?: string }) {
   const { run, pending, error } = useAction(async (form: FormData) => {
     const body = { email: form.get("email"), password: form.get("password") };
-    const { role } = await api<{ role: Role }>("session", { body });
+    const { id, role } = await api<{ id: string; role: Role }>("session", { body });
+    keepOnlyFor(id);
     leaveTo(destination(role, next));
   });
 

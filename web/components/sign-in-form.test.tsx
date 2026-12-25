@@ -27,6 +27,13 @@ it("signs in and opens the first page of that role", async () => {
   expect(leaveTo).toHaveBeenCalledWith("/restaurants");
 });
 
+it("forgets what somebody else left on this device", async () => {
+  localStorage.setItem("tomato.person", "2");
+  localStorage.setItem("tomato.place", "{}");
+  await signIn();
+  expect(localStorage.getItem("tomato.place")).toBeNull();
+});
+
 it("continues where the person wanted to go", async () => {
   await signIn("/orders/123?a=b");
   expect(leaveTo).toHaveBeenCalledWith("/orders/123?a=b");

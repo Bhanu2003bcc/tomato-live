@@ -155,6 +155,19 @@ The twelve questions Prompt 02 asks to be investigated, plus two found during an
 - On a bad internet connection, database connections went silent without closing, and the application waited for them forever. `socketTimeout: 20` ends that: with all connections frozen on purpose, the old version never recovered and the new one worked again after 20 seconds.
 - The image contains an archive of loaded classes, made by a practice start during the build. On 0.1 CPU it cut a start from 84 to 55 seconds.
 
+### Notes from the web app
+
+| Choice | Why | Price |
+|---|---|---|
+| The browser talks only to the web app's own server, which keeps the token in an `HttpOnly` cookie and forwards a fixed list of requests | A script injected into a page cannot steal the token. The backend needs no CORS, and its test hook and webhook cannot be reached through the web app | Every request makes one more hop, and Vercel counts it |
+| The web app reads the role from the token without checking the signature | The signing key stays on one server. The role only chooses the page; the backend checks every request | Someone who forges a cookie sees an empty page of another role |
+| Every page is written on request, with a content security policy that allows only scripts carrying that visit's secret | The strictest policy Next.js supports without an experimental feature | Pages cannot be cached. They hold no data, so writing one is cheap |
+| Lists ask again every 4 to 15 seconds; only the order page uses the live stream | The contract has a stream for one order, not for lists | Kitchens and riders see changes a few seconds late |
+| Wrong passwords are counted per email, not per address | All web app users share Vercel's addresses | Someone can lock an email out for 15 minutes. Tokens already given keep working |
+| Prices are shown in rupees | The brief names no currency. Change it in one place, `web/lib/format.ts` | None |
+
+Next.js needs TypeScript below 6.1 because of its lint rules, so version 6.0 is used and not 7.
+
 ## 5. Risks
 
 | Risk | Likelihood | Effect | Response |

@@ -23,7 +23,6 @@ export function Header({ role }: { role: Role }) {
   const { run, pending, error } = useAction(async () => {
     await api("session", { method: "DELETE" });
     localStorage.clear();
-    sessionStorage.clear();
     leaveTo("/");
   });
 

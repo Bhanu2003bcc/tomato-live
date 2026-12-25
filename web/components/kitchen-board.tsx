@@ -17,7 +17,7 @@ const RELOAD_MS = 5_000;
 type Move = (order: Order, status: OrderStatus) => Promise<void>;
 
 const COLUMNS: { status: OrderStatus; name: string; empty: string }[] = [
-  { status: "PLACED", name: "New", empty: "New orders appear here" },
+  { status: "PLACED", name: "New", empty: "New orders appear here once they are paid" },
   { status: "ACCEPTED", name: "Cooking", empty: "Nothing on the stove" },
   { status: "READY", name: "Ready for pickup", empty: "Nothing waits for a rider" },
   { status: "PICKED_UP", name: "On the way", empty: "No food on the road" },
@@ -26,7 +26,7 @@ const COLUMNS: { status: OrderStatus; name: string; empty: string }[] = [
 export function KitchenBoard() {
   const { id } = useSession();
   const menu = useSWR<{ items: Dish[] }>(`restaurants/${id}/menu`);
-  const { data, error, mutate } = useSWR<OrderPage>("orders?status=PLACED,ACCEPTED,READY,PICKED_UP&limit=100", {
+  const { data, error, mutate } = useSWR<OrderPage>("orders?paid=true&status=PLACED,ACCEPTED,READY,PICKED_UP&limit=100", {
     refreshInterval: RELOAD_MS,
     // The kitchen's screen may show something else while an order arrives.
     refreshWhenHidden: true,
@@ -36,9 +36,7 @@ export function KitchenBoard() {
 
   // Oldest first: they have waited longest.
   const orders = (data?.orders ?? []).toReversed();
-  const shown = orders.filter((order) => order.status !== "PLACED" || order.payment_status === "SUCCEEDED");
-  const unpaid = orders.length - shown.length;
-  useWaitingCount(shown.filter((order) => order.status === "PLACED").length, "Kitchen");
+  useWaitingCount(orders.filter((order) => order.status === "PLACED").length, "Kitchen");
 
   const move: Move = async (order, status) => {
     setProblem(null);
@@ -63,7 +61,7 @@ export function KitchenBoard() {
       <ErrorNotice>{problem ?? (error ? messageOf(error) : null)}</ErrorNotice>
       <div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {COLUMNS.map(({ status, name, empty }) => {
-          const here = shown.filter((order) => order.status === status);
+          const here = orders.filter((order) => order.status === status);
           return (
             <section key={status} aria-label={name}>
               <h2 className="mb-2 flex items-center justify-between">
@@ -81,11 +79,6 @@ export function KitchenBoard() {
           );
         })}
       </div>
-      {unpaid > 0 && (
-        <p className="text-muted">
-          {unpaid === 1 ? "1 more order is waiting for its payment." : `${unpaid} more orders are waiting for their payment.`}
-        </p>
-      )}
     </div>
   );
 }

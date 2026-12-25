@@ -4,6 +4,7 @@ import { type FormEvent, useState } from "react";
 import { api, useAction } from "@/lib/api";
 import { leaveTo } from "@/lib/leave";
 import { homeFor, type Role } from "@/lib/pages";
+import { keepOnlyFor } from "@/lib/stored";
 import type { Place } from "@/lib/types";
 import { Field, PasswordField } from "./field";
 import { ErrorNotice } from "./notice";
@@ -24,7 +25,8 @@ export function SignUpForm({ role: chosen = "CUSTOMER" }: { role?: NewRole }) {
     const restaurant = role === "RESTAURANT";
     if (restaurant && !location) throw new Error("Show on the map where the restaurant is");
     const body = { name: form.get("name"), email: form.get("email"), password: form.get("password"), role };
-    const account = await api<{ role: Role }>("account", { body: restaurant ? { ...body, location } : body });
+    const account = await api<{ id: string; role: Role }>("account", { body: restaurant ? { ...body, location } : body });
+    keepOnlyFor(account.id);
     leaveTo(homeFor(account.role));
   });
 

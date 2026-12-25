@@ -11,6 +11,7 @@ import com.tomatolive.user.Role;
 import com.tomatolive.user.User;
 import com.tomatolive.user.UserService;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.Optional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -27,16 +28,19 @@ class AuthService {
     private final PasswordEncoder passwords;
     private final TokenService tokens;
     private final TransactionTemplate transactions;
+    private final LoginAttempts attempts;
     private final String dummyHash;
 
     AuthService(UserService users, RestaurantService restaurants, RiderService riders,
-            PasswordEncoder passwords, TokenService tokens, TransactionTemplate transactions) {
+            PasswordEncoder passwords, TokenService tokens, TransactionTemplate transactions,
+            LoginAttempts attempts) {
         this.users = users;
         this.restaurants = restaurants;
         this.riders = riders;
         this.passwords = passwords;
         this.tokens = tokens;
         this.transactions = transactions;
+        this.attempts = attempts;
         this.dummyHash = passwords.encode("unused");
     }
 
@@ -68,13 +72,21 @@ class AuthService {
     }
 
     TokenResponse login(LoginRequest request) {
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        if (attempts.tooMany(email)) {
+            throw new ApiException(ErrorCode.TOO_MANY_REQUESTS,
+                    "Too many wrong passwords. Please try again in 15 minutes");
+        }
         Optional<User> user = users.findByEmail(request.email());
         // Always check a hash, so response time does not reveal whether the email exists.
         boolean matches = passwords.matches(
                 request.password(), user.map(User::getPasswordHash).orElse(dummyHash));
-        return user.filter(u -> matches && u.isActive())
-                .map(this::respond)
-                .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHENTICATED, "Invalid email or password"));
+        if (!matches || !user.get().isActive()) {
+            attempts.failed(email);
+            throw new ApiException(ErrorCode.UNAUTHENTICATED, "Invalid email or password");
+        }
+        attempts.succeeded(email);
+        return respond(user.get());
     }
 
     private TokenResponse respond(User user) {

@@ -1,6 +1,11 @@
 package com.tomatolive.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -26,6 +31,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.data.redis.RedisConnectionFailureException;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.script.RedisScript;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
@@ -40,6 +48,8 @@ class AuthTest extends IntegrationTest {
     private JwtEncoder encoder;
     @Autowired
     private UserService users;
+    @Autowired
+    private StringRedisTemplate redis;
 
     @Test
     void registersAndLogsInIgnoringEmailCase() throws Exception {
@@ -65,6 +75,50 @@ class AuthTest extends IntegrationTest {
                     .andExpect(jsonPath("$.error.code").value("UNAUTHENTICATED"))
                     .andExpect(jsonPath("$.error.message").value("Invalid email or password"));
         }
+    }
+
+    @Test
+    void tenWrongPasswordsStopFurtherGuessesForThatEmailOnly() throws Exception {
+        String email = email();
+        String other = email();
+        register(email, "CUSTOMER", "").andExpect(status().isCreated());
+        register(other, "CUSTOMER", "").andExpect(status().isCreated());
+        for (int i = 0; i < 10; i++) {
+            login(email, "wrong-password").andExpect(status().isUnauthorized());
+        }
+        // Even the right password is refused now, so guessing further tells nothing.
+        login(email.toUpperCase(), "password-1").andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.error.code").value("TOO_MANY_REQUESTS"));
+        login(other, "password-1").andExpect(status().isOk());
+
+        Long seconds = redis.getExpire(LoginAttempts.KEY + email);
+        assertThat(seconds).isBetween(1L, 900L);
+        redis.delete(LoginAttempts.KEY + email);
+        login(email, "password-1").andExpect(status().isOk());
+    }
+
+    @Test
+    void signingInForgetsEarlierMistakes() throws Exception {
+        String email = email();
+        register(email, "CUSTOMER", "").andExpect(status().isCreated());
+        for (int round = 0; round < 2; round++) {
+            for (int i = 0; i < 9; i++) {
+                login(email, "wrong-password").andExpect(status().isUnauthorized());
+            }
+            login(email, "password-1").andExpect(status().isOk());
+        }
+    }
+
+    @Test
+    void peopleCanSignInWithoutRedis() {
+        StringRedisTemplate broken = mock(StringRedisTemplate.class);
+        when(broken.opsForValue()).thenThrow(new RedisConnectionFailureException("down"));
+        when(broken.execute(any(RedisScript.class), anyList(), any())).thenThrow(new RedisConnectionFailureException("down"));
+        when(broken.delete(anyString())).thenThrow(new RedisConnectionFailureException("down"));
+        LoginAttempts attempts = new LoginAttempts(broken);
+        assertThat(attempts.tooMany("a@example.com")).isFalse();
+        attempts.failed("a@example.com");
+        attempts.succeeded("a@example.com");
     }
 
     @Test

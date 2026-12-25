@@ -37,16 +37,10 @@ it("sorts orders into the steps of the kitchen", async () => {
   expect(document.title).toBe("(1) Kitchen · Tomato Live");
 });
 
-it("asks for the orders under way only", async () => {
+it("asks only for paid orders under way, so unpaid ones cannot crowd them out", async () => {
   open([]);
-  await column(/New/);
-  expect(api).toHaveBeenCalledWith("orders?status=PLACED,ACCEPTED,READY,PICKED_UP&limit=100");
-});
-
-it("does not ask the kitchen to act on unpaid orders", async () => {
-  open([order({ payment_status: "PENDING" })]);
-  expect(await screen.findByText("1 more order is waiting for its payment.")).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: /Accept/ })).toBeNull();
+  expect(await screen.findByText("New orders appear here once they are paid")).toBeInTheDocument();
+  expect(api).toHaveBeenCalledWith("orders?paid=true&status=PLACED,ACCEPTED,READY,PICKED_UP&limit=100");
 });
 
 it("accepts an order, and later marks the food as ready", async () => {
