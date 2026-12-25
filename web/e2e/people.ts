@@ -26,6 +26,23 @@ export async function join(browser: Browser, role: "CUSTOMER" | "RESTAURANT" | "
   return person;
 }
 
+/** An order for the first dish on the menu, already paid unless asked otherwise. */
+export async function order(customer: Person, kitchen: Person, to: Spot, { paid = true } = {}): Promise<string> {
+  const menu = await (await customer.request.get(`/api/restaurants/${kitchen.id}/menu`)).json();
+  const answer = await customer.request.post("/api/orders", {
+    data: { restaurant_id: kitchen.id, items: [{ menu_item_id: menu.items[0].id, quantity: 2 }], delivery_location: to },
+    headers: { ...headers, "idempotency-key": crypto.randomUUID() },
+  });
+  expect(answer.status()).toBe(201);
+  const { id } = await answer.json();
+  if (paid) {
+    await act(customer, `payments/mock/${id}`, { succeed: true });
+    const status = async () => (await (await customer.request.get(`/api/orders/${id}/details`)).json()).payment_status;
+    await expect.poll(status).toBe("SUCCEEDED");
+  }
+  return id;
+}
+
 /** Does something without the screens, for people who are not the subject of a test. */
 export async function act(person: Person, path: string, data: object = {}) {
   const answer = await person.request.post(`/api/${path}`, { data, headers });

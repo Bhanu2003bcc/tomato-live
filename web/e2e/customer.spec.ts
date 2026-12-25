@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { act, join, near, somewhere } from "./people";
+import { act, join, near, order, somewhere } from "./people";
 
 test("a customer finds a restaurant, orders, pays and follows the delivery", async ({ browser }) => {
   const spot = somewhere();
@@ -61,12 +61,7 @@ test("a customer can cancel until the restaurant accepts, and is asked first", a
   const kitchen = await join(browser, "RESTAURANT", "Kitchen", spot);
   const customer = await join(browser, "CUSTOMER", "Asha", spot);
   const { page } = customer;
-  const menu = await (await customer.request.get(`/api/restaurants/${kitchen.id}/menu`)).json();
-  const answer = await customer.request.post("/api/orders", {
-    data: { restaurant_id: kitchen.id, items: [{ menu_item_id: menu.items[0].id, quantity: 1 }], delivery_location: spot },
-    headers: { origin: "http://localhost:3000", "idempotency-key": crypto.randomUUID() },
-  });
-  await page.goto(`/orders/${(await answer.json()).id}`);
+  await page.goto(`/orders/${await order(customer, kitchen, spot, { paid: false })}`);
 
   await page.getByRole("button", { name: "Cancel order" }).click();
   await page.getByRole("button", { name: "Keep the order" }).click();

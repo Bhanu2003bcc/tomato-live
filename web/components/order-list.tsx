@@ -3,7 +3,7 @@
 import Link from "next/link";
 import useSWRInfinite from "swr/infinite";
 import { dayAndTime, money } from "@/lib/format";
-import type { Order, OrderPage, OrderStatus } from "@/lib/types";
+import type { OrderPage, OrderStatus } from "@/lib/types";
 import { dishes } from "./order-summary";
 import { Empty, LoadError, Loading } from "./states";
 import { StatusBadge } from "./status-strip";
@@ -13,11 +13,11 @@ type Props = {
   statuses?: OrderStatus[];
   /** Where each order leads, such as /orders. Without it the entries are plain text. */
   linkTo?: string;
-  /** Whose name stands first. Customers look for the restaurant, everyone else for the customer. */
-  title?: (order: Order) => string;
+  /** Whose name each entry carries. */
+  by?: "restaurant" | "customer";
 };
 
-export function OrderList({ empty, statuses, linkTo, title = (order) => order.restaurant.name }: Props) {
+export function OrderList({ empty, statuses, linkTo, by = "restaurant" }: Props) {
   const { data, error, mutate, size, setSize, isValidating } = useSWRInfinite<OrderPage>((page, previous: OrderPage | null) => {
     if (previous && !previous.next) return null;
     const query = new URLSearchParams({ limit: "20" });
@@ -37,7 +37,7 @@ export function OrderList({ empty, statuses, linkTo, title = (order) => order.re
           const entry = (
             <>
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold break-words group-hover:text-tomato">{title(order)}</span>
+                <span className="block font-semibold break-words group-hover:text-tomato">{by === "customer" ? order.customer_name : order.restaurant.name}</span>
                 <span className="block text-sm break-words text-muted">{dishes(order)}</span>
                 <span className="block text-sm text-muted">{dayAndTime(order.created_at)}</span>
               </span>
