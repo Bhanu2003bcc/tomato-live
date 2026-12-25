@@ -2,7 +2,7 @@
 
 Screens for customers, restaurants, riders and admins. Next.js, TypeScript, Tailwind CSS.
 
-How to start it is in the [main README](../README.md#the-web-app), how to put it on Vercel in the [deployment guide](../docs/deployment/DEPLOYMENT.md#5-put-the-web-app-online), and why it is built this way in the [decisions](../docs/TECHNICAL_DECISIONS.md#notes-from-the-web-app).
+How to start it is in the [main README](../README.md#the-web-app), how to put it on Vercel, which builds this folder after every push to `main`, in the [deployment guide](../docs/deployment/DEPLOYMENT.md#5-put-the-web-app-online), and why it is built this way in the [decisions](../docs/TECHNICAL_DECISIONS.md#notes-from-the-web-app).
 
 | Role | Pages |
 |---|---|

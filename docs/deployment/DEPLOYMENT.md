@@ -79,6 +79,8 @@ Then check it:
 
 Vercel deploys every push to `main` again. A changed variable takes effect with the next deployment.
 
+Connecting another repository under **Settings → Git** deploys nothing by itself: the old website stays until the next push to `main`. **Redeploy** on an old deployment builds its old code again, so push instead.
+
 ### 6. During and after the evaluation
 
 - Open the address a few minutes before anyone uses it, so nobody waits for it to wake up.
