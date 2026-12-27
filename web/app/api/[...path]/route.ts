@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { isAllowed } from "@/lib/allowed";
-import { closeSession, forward, problem, refuseOtherSites } from "@/lib/backend";
+import { API, closeSession, forward, problem, refuseOtherSites } from "@/lib/backend";
 import { readSession, SESSION_COOKIE } from "@/lib/session";
 
 export const maxDuration = 300;
@@ -15,7 +15,7 @@ async function handle(request: NextRequest, { params }: Context) {
 
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   if (!readSession(token)) return closeSession(problem(401, "UNAUTHENTICATED", "Please sign in"));
-  const answer = await forward(request, `/api/${path.join("/")}${request.nextUrl.search}`, token);
+  const answer = await forward(request, `${API}/${path.join("/")}${request.nextUrl.search}`, token);
   return answer.status === 401 ? closeSession(new NextResponse(answer.body, answer)) : answer;
 }
 

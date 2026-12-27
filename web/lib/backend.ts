@@ -2,6 +2,9 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { readSession, SESSION_COOKIE } from "./session";
 
+/** The version of the backend this app was written for. */
+export const API = "/api/v1";
+
 const MAX_BODY = 20_000;
 /** A sleeping free server needs about two minutes at worst to start. */
 const TIMEOUT_MS = 150_000;

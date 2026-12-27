@@ -222,11 +222,11 @@ class Server:
         """Registers, or signs in when an earlier run already registered."""
         body = {key: account[key] for key in ("email", "name", "role", "location") if key in account}
         try:
-            return self.call("POST", "/api/auth/register", {**body, "password": password})
+            return self.call("POST", "/api/v1/auth/register", {**body, "password": password})
         except Refused as refused:
             if refused.status != 409:
                 raise
-        return self.call("POST", "/api/auth/login", {"email": account["email"], "password": password})
+        return self.call("POST", "/api/v1/auth/login", {"email": account["email"], "password": password})
 
     def create(self, account, password):
         """Tries again after a lost connection. Looking first at what exists keeps that from adding anything twice."""
@@ -234,7 +234,7 @@ class Server:
             try:
                 me = self.account(account, password)
                 if "menu" in account:
-                    path = f"/api/restaurants/{me['id']}/menu"
+                    path = f"/api/v1/restaurants/{me['id']}/menu"
                     have = {item["name"] for item in self.call("GET", path, token=me["token"])["items"]}
                     for name, price in account["menu"].items():
                         if name not in have:

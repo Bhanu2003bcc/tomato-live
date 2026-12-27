@@ -47,7 +47,7 @@ describe("forwarding to the backend", () => {
   it("adds the token from the cookie and keeps the query", async () => {
     const response = await call("orders?status=PLACED&limit=5");
 
-    expect(sent().url).toBe("https://backend.example/api/orders?status=PLACED&limit=5");
+    expect(sent().url).toBe("https://backend.example/api/v1/orders?status=PLACED&limit=5");
     expect(sent().headers.get("authorization")).toBe(`Bearer ${token}`);
     expect(await response.json()).toEqual({ ok: true });
     expect(response.headers.get("cache-control")).toBe("no-store");
@@ -210,7 +210,7 @@ describe("signing in", () => {
     backend.mockResolvedValue(Response.json({ id, role: "CUSTOMER", token }));
     const response = await signIn(request("session", { method: "POST", body: credentials, signedIn: false }));
 
-    expect(sent().url).toBe("https://backend.example/api/auth/login");
+    expect(sent().url).toBe("https://backend.example/api/v1/auth/login");
     expect(sent().headers.get("authorization")).toBeNull();
     expect(await response.json()).toEqual({ id, role: "CUSTOMER" });
     const cookie = response.headers.get("set-cookie")!;
@@ -238,7 +238,7 @@ describe("signing in", () => {
     backend.mockResolvedValue(Response.json({ id, role: "RIDER", token: tokenFor("RIDER") }, { status: 201 }));
     const response = await register(request("account", { method: "POST", body: credentials, signedIn: false }));
 
-    expect(sent().url).toBe("https://backend.example/api/auth/register");
+    expect(sent().url).toBe("https://backend.example/api/v1/auth/register");
     expect(response.status).toBe(201);
     expect(await response.json()).toEqual({ id, role: "RIDER" });
     expect(response.headers.get("set-cookie")).toContain("__Host-session=");
@@ -293,6 +293,6 @@ describe("the backend address", () => {
     vi.stubEnv("BACKEND_URL", "http://localhost:8080/");
     await call("orders");
 
-    expect(sent().url).toBe("http://localhost:8080/api/orders");
+    expect(sent().url).toBe("http://localhost:8080/api/v1/orders");
   });
 });

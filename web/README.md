@@ -23,7 +23,7 @@ flowchart LR
 1. `proxy.ts` runs before every page. It sends people to the page of their role and sets the content security policy.
 2. Pages call `api()` from `lib/api.ts`. It only knows this app's own `/api`.
 3. `app/api/[...path]` looks the request up in `lib/allowed.ts`. Anything not listed there gets 404. **A new backend request must be added to that list.**
-4. `lib/backend.ts` refuses changes that other websites started, adds the token from the cookie and forwards the request.
+4. `lib/backend.ts` refuses changes that other websites started, adds the token from the cookie and forwards the request to `/api/v1` of the backend.
 
 ## Folders
 
