@@ -6,3 +6,5 @@ target/
 *.iml
 .DS_Store
 demo-accounts.csv
+simulation-report.html
+__pycache__/

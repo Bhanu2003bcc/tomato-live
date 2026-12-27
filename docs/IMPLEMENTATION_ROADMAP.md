@@ -169,7 +169,7 @@ Depends on: 8.
 | Task | Result |
 |---|---|
 | 9.1 | Simulator: 200 orders, 100 moving riders |
-| 9.2 | Burst test: 300 orders in 2 minutes |
+| 9.2 | Burst test: 300 orders in 2 minutes (done, includes 9.1: [results](testing/SIMULATION_RESULTS.md)) |
 | 9.3 | Failure tests: Redis, RabbitMQ and worker interruptions |
 
 **Exit check:** zero duplicate assignments, capacity violations or lost orders; results recorded as measured.

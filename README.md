@@ -81,6 +81,14 @@ To check a running server from the outside, the way an evaluator would (it needs
 WEBHOOK_SECRET=... python3 scripts/contract_check.py http://localhost:8080
 ```
 
+To load it with 100 moving riders and 300 orders in 2 minutes, and replay the result on a map (same settings needed):
+
+```bash
+WEBHOOK_SECRET=... python3 scripts/simulator/simulate.py http://localhost:8080
+```
+
+On a server limited to half a CPU, all 300 orders were delivered and none went to two riders. See the [results](docs/testing/SIMULATION_RESULTS.md) and the [guide](docs/testing/SIMULATOR_GUIDE.md).
+
 The web app has its own tests; see [its README](web/README.md#test).
 
 ## Deploy
